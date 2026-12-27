@@ -33,8 +33,8 @@ try {
   for (const id of needsPDF) {
     const button = action(id);
     assert(button?.disabled && !button.classList.contains("active"),"start screen action "+id);
-    button.click();
-    assert(!q("dialog").open && !q("#toast").textContent,"disabled tool "+id);
+    const previousMessage = q("#toast").textContent; button.click();
+    assert(!q("dialog").open && q("#toast").textContent === previousMessage,"disabled tool "+id);
   }
   click("all");
   assert(action("tool:forms").disabled && action("tool:archive").disabled,"disabled catalog tools");

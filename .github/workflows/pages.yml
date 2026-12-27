@@ -30,7 +30,7 @@ jobs:
           unzip -q FudePDF-web.zip -d site
           test -s site/index.html
           mkdir -p site/downloads
-          cp FudePDF-Windows-x64.msi FudePDF-Linux-amd64.deb FudePDF-macOS-arm64.dmg SHA256SUMS site/downloads/
+          cp FudePDF-web.zip FudePDF-Windows-x64.msi FudePDF-Linux-amd64.deb FudePDF-macOS-arm64.dmg SHA256SUMS site/downloads/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

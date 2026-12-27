@@ -26,7 +26,8 @@ assert.equal(pdf.numPages,4);
 const near = (a,b,tol=1) => assert.ok(Math.abs(a-b) <= tol,`${a} != ${b} ± ${tol}`);
 const rotate = (x,y,deg) => {const a=deg*Math.PI/180;return [x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)];};
 const viewportPoint = (x,y,r) => r===90 ? [620-y,x] : r===180 ? [440-x,620-y] : r===270 ? [y,440-x] : [x,y];
-const ascent=1.068, descent=-0.29, baseline=40*ascent/(ascent-descent);
+// Prata Regular metrics for the typed signature.
+const ascent=1.056, descent=-0.386, baseline=40*ascent/(ascent-descent);
 const [dx,dy]=rotate(-80,baseline-20,-20), baselinePoint=[140+dx,320+dy];
 for (const [index, original] of [4,1,2,3].entries()) {
   const page = await pdf.getPage(index+1); const rotation=(original-1)*90;

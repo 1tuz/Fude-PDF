@@ -252,7 +252,7 @@ def main() -> int:
     # 10. OCR text is invisible for poppler but searchable.
     ocr = text_of(ARTIFACTS / "scan-with-ocr.pdf")
     check("Путеводитель по Японии" in ocr, "OCR layer searchable", ocr[:200])
-    check(text_of(ARTIFACTS / "scan-ocr-removed.pdf").strip() == "", "OCR removed")
+    check(text_of(ARTIFACTS / "scan-ocr-removed.pdf").strip() == "Видимый текст", "OCR removed, visible text preserved")
     with pikepdf.open(ARTIFACTS / "scan-with-ocr.pdf") as pdf:
         page = pdf.pages[0]
         content = b"".join(s.read_bytes() for s in page.Contents)
