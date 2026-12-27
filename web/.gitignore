@@ -1,0 +1,9 @@
+node_modules
+dist
+.tools
+src/wasm
+src/wasm-node
+test-out
+public/pdfjs
+public/ocr
+public/tessdata

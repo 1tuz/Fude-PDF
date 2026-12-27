@@ -1,0 +1,18 @@
+[package]
+name = "fude-wasm"
+description = "wasm-bindgen boundary between the Fude PDF web interface and the Rust core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+fude-core = { path = "../fude-core" }
+fude-pdf = { path = "../fude-pdf" }
+wasm-bindgen = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+console_error_panic_hook = { workspace = true }

@@ -1,0 +1,23 @@
+{
+  "name": "fude-pdf-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "assets": "node ./scripts/copy-assets.mjs",
+    "dev": "node ./scripts/copy-assets.mjs && vite --host 127.0.0.1 --port 5173",
+    "build:wasm": "node ./scripts/build-wasm.mjs",
+    "build": "npm run build:wasm && node ./scripts/copy-assets.mjs && node ./scripts/notices.mjs && tsc --noEmit -p . && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "test": "node --test tests/",
+    "check": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "pdfjs-dist": "^6.5.438",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

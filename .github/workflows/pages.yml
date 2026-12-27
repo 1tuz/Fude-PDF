@@ -1,0 +1,38 @@
+name: Deploy editor and downloads
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        required: true
+        default: '1.0.0'
+        description: Release version
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: pages
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Verify the release and prepare the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -eu
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release download "v$VERSION" -R "$GITHUB_REPOSITORY"
+          sha256sum -c SHA256SUMS
+          unzip -q FudePDF-web.zip -d site
+          test -s site/index.html
+          mkdir -p site/downloads
+          cp FudePDF-Windows-x64.msi FudePDF-Linux-amd64.deb FudePDF-macOS-arm64.dmg SHA256SUMS site/downloads/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+        id: deployment

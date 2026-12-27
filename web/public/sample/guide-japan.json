@@ -1,0 +1,147 @@
+{
+  "name": "Путеводитель по Японии.pdf",
+  "objects": {
+    "1": [
+      {
+        "align": "center",
+        "angle": 0.0,
+        "bold": false,
+        "color": "#142947",
+        "font": "prata",
+        "h": 130.0,
+        "id": 0,
+        "italic": false,
+        "kind": "text",
+        "lineHeight": 1.2999999523162842,
+        "opacity": 100,
+        "size": 100.0,
+        "strike": false,
+        "text": "Япония",
+        "tracking": 0.0,
+        "underline": false,
+        "w": 445.0,
+        "x": 75.0,
+        "y": 92.0
+      }
+    ],
+    "2": [
+      {
+        "align": "left",
+        "angle": 0.0,
+        "bold": false,
+        "color": "#142947",
+        "font": "prata",
+        "h": 73.0,
+        "id": 0,
+        "italic": false,
+        "kind": "text",
+        "lineHeight": 1.2999999523162842,
+        "opacity": 100,
+        "size": 56.0,
+        "strike": false,
+        "text": "Маршрут",
+        "tracking": 0.0,
+        "underline": false,
+        "w": 503.0,
+        "x": 46.0,
+        "y": 62.0
+      }
+    ],
+    "3": [
+      {
+        "align": "left",
+        "angle": 0.0,
+        "bold": false,
+        "color": "#142947",
+        "font": "prata",
+        "h": 73.0,
+        "id": 0,
+        "italic": false,
+        "kind": "text",
+        "lineHeight": 1.2999999523162842,
+        "opacity": 100,
+        "size": 56.0,
+        "strike": false,
+        "text": "Токио",
+        "tracking": 0.0,
+        "underline": false,
+        "w": 503.0,
+        "x": 46.0,
+        "y": 62.0
+      }
+    ],
+    "4": [
+      {
+        "align": "left",
+        "angle": 0.0,
+        "bold": false,
+        "color": "#142947",
+        "font": "prata",
+        "h": 73.0,
+        "id": 0,
+        "italic": false,
+        "kind": "text",
+        "lineHeight": 1.2999999523162842,
+        "opacity": 100,
+        "size": 56.0,
+        "strike": false,
+        "text": "Киото",
+        "tracking": 0.0,
+        "underline": false,
+        "w": 503.0,
+        "x": 46.0,
+        "y": 62.0
+      }
+    ],
+    "5": [
+      {
+        "align": "left",
+        "angle": 0.0,
+        "bold": false,
+        "color": "#142947",
+        "font": "prata",
+        "h": 73.0,
+        "id": 0,
+        "italic": false,
+        "kind": "text",
+        "lineHeight": 1.2999999523162842,
+        "opacity": 100,
+        "size": 56.0,
+        "strike": false,
+        "text": "Осака",
+        "tracking": 0.0,
+        "underline": false,
+        "w": 503.0,
+        "x": 46.0,
+        "y": 62.0
+      }
+    ],
+    "6": [
+      {
+        "align": "left",
+        "angle": 0.0,
+        "bold": false,
+        "color": "#142947",
+        "font": "prata",
+        "h": 73.0,
+        "id": 0,
+        "italic": false,
+        "kind": "text",
+        "lineHeight": 1.2999999523162842,
+        "opacity": 100,
+        "size": 56.0,
+        "strike": false,
+        "text": "Химэдзи",
+        "tracking": 0.0,
+        "underline": false,
+        "w": 503.0,
+        "x": 46.0,
+        "y": 62.0
+      }
+    ]
+  },
+  "select": {
+    "index": 0,
+    "page": 1
+  }
+}

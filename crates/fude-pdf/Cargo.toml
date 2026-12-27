@@ -1,0 +1,23 @@
+[package]
+name = "fude-pdf"
+description = "Rust adapter that reads, edits and writes PDF files for Fude PDF"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "MIT"
+
+[dependencies]
+fude-core = { path = "../fude-core" }
+ttf-parser = { workspace = true }
+flate2 = { workspace = true }
+image = { workspace = true }
+zip = { workspace = true }
+crc32fast = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+lopdf = { workspace = true, features = ["wasm_js"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+lopdf = { workspace = true }

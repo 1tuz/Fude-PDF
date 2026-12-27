@@ -1,0 +1,62 @@
+name: Package desktop apps
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version of the draft release with FudePDF-web.zip
+        required: true
+        default: '1.0.0'
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-latest, format: msi, file: FudePDF-Windows-x64.msi}
+          - {os: ubuntu-24.04, format: deb, file: FudePDF-Linux-amd64.deb}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Fetch the self-contained editor
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -eu
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release download "v$VERSION" -R "$GITHUB_REPOSITORY" -p FudePDF-web.zip
+          unzip -q FudePDF-web.zip -d site
+          test -s site/index.html
+          test -s site/fude.png
+      - name: Linux WebKit dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libssl-dev libxdo-dev libgtk-3-dev
+      - name: Package with Pake
+        shell: bash
+        env:
+          FORMAT: ${{ matrix.format }}
+          OUTPUT: ${{ matrix.file }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -eu
+          rustup default stable
+          npm install --no-fund --no-audit --no-save pake-cli@3.23.0
+          ./node_modules/.bin/pake ./site --name FudePDF --title "Fude PDF" --app-version "$VERSION" --identifier io.github.1tuz.fudepdf --width 1360 --height 900 --icon ./site/fude.png --targets "$FORMAT" --json > result.json || { cat result.json; exit 1; }
+          cat result.json
+          node -e "const fs=require('node:fs'), r=require('./result.json');const file=r.outputs.find(o=>o.path.toLowerCase().endsWith('.'+process.env.FORMAT));if(!r.ok||!file||fs.statSync(file.path).size<5000000)process.exit(1);fs.copyFileSync(file.path,process.env.OUTPUT)"
+          if [ "$FORMAT" = deb ]; then dpkg-deb --info "$OUTPUT"; dpkg-deb -c "$OUTPUT"; fi
+          sha256sum "$OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.format }}
+          path: ${{ matrix.file }}
+          if-no-files-found: error
+          retention-days: 2

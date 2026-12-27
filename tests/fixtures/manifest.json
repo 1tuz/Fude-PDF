@@ -1,0 +1,217 @@
+{
+  "total_files": 15,
+  "total_size_bytes": 25433977,
+  "files": [
+    {
+      "name": "adobe-pdf32000-2008.pdf",
+      "source": "https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/PDF32000_2008.pdf",
+      "license": "© Adobe Systems Incorporated, распространяется свободно (по соглашению с ISO)",
+      "features": [
+        "большой файл (~22,5 МБ)",
+        "закладки (outline, ~800 элементов)",
+        "внутренние ссылки (~3966 Link-аннотаций)",
+        "шифрование RC4 с пустым пользовательским паролем (открывается без пароля)"
+      ],
+      "size_bytes": 22491828,
+      "pages": 756,
+      "status": "валидный",
+      "sha256": "9de0ca9e8570d6209e8bd48a355be8eb6ec376acfc3fc3ae97cd8730351417ff"
+    },
+    {
+      "name": "AcroFormsBasicFields.pdf",
+      "source": "https://raw.githubusercontent.com/apache/pdfbox/trunk/pdfbox/src/test/resources/org/apache/pdfbox/pdmodel/interactive/form/AcroFormsBasicFields.pdf",
+      "license": "Apache-2.0 (тестовые ресурсы Apache PDFBox)",
+      "features": [
+        "форма AcroForm: 6 текстовых полей",
+        "7 кнопок (флажки/радио)",
+        "4 поля выбора (списки/комбо)",
+        "1 поле подписи без подписи (/SigFlags 1)"
+      ],
+      "size_bytes": 170599,
+      "pages": 1,
+      "status": "валидный",
+      "sha256": "73d05cfd3a3c30ee919f0cc112f331ff874f4a4dec8ba9792877c81c312b226d"
+    },
+    {
+      "name": "AcroFormsRotation.pdf",
+      "source": "https://raw.githubusercontent.com/apache/pdfbox/trunk/pdfbox/src/test/resources/org/apache/pdfbox/pdmodel/interactive/form/AcroFormsRotation.pdf",
+      "license": "Apache-2.0 (тестовые ресурсы Apache PDFBox)",
+      "features": [
+        "32 текстовых поля с поворотом на странице",
+        "qpdf --check: предупреждения о структуре (не ошибки)"
+      ],
+      "size_bytes": 42637,
+      "pages": 2,
+      "status": "валидный",
+      "sha256": "43e770cb78cfc976b3b951f7acd068cc8e7dc5260b728d9a22745cc45dd7b01f"
+    },
+    {
+      "name": "CombTest.pdf",
+      "source": "https://raw.githubusercontent.com/apache/pdfbox/trunk/pdfbox/src/test/resources/org/apache/pdfbox/pdmodel/interactive/form/CombTest.pdf",
+      "license": "Apache-2.0 (тестовые ресурсы Apache PDFBox)",
+      "features": [
+        "6 comb-текстовых полей (распределение символов)",
+        "qpdf --check: предупреждения о hint-таблицах линеаризации"
+      ],
+      "size_bytes": 7498,
+      "pages": 1,
+      "status": "валидный",
+      "sha256": "69781a604bb5302ab67b21475fde0a9d3b408a146e2bbf34eabde4f14ed1c209"
+    },
+    {
+      "name": "MultilineFields.pdf",
+      "source": "https://raw.githubusercontent.com/apache/pdfbox/trunk/pdfbox/src/test/resources/org/apache/pdfbox/pdmodel/interactive/form/MultilineFields.pdf",
+      "license": "Apache-2.0 (тестовые ресурсы Apache PDFBox)",
+      "features": [
+        "24 многострочных текстовых поля"
+      ],
+      "size_bytes": 978227,
+      "pages": 1,
+      "status": "валидный",
+      "sha256": "683af3f0d82eb9ac46e9f9fc72068b720615b944b5355c8cb5d32e879d466e08"
+    },
+    {
+      "name": "Annotations.pdf",
+      "source": "https://raw.githubusercontent.com/apache/pdfbox/trunk/pdfbox/src/test/resources/org/apache/pdfbox/pdmodel/interactive/annotation/Annotations.pdf",
+      "license": "Apache-2.0 (тестовые ресурсы Apache PDFBox)",
+      "features": [
+        "аннотации: Highlight, FreeText, Square, Circle, Line, Polygon, Caret, Link",
+        "3 страницы"
+      ],
+      "size_bytes": 222690,
+      "pages": 3,
+      "status": "валидный",
+      "sha256": "44750527e51022ca06c7e9fac0af4cf90f1cb341b6511544409b0a2f5eb2fa12"
+    },
+    {
+      "name": "AnnotationTypes.pdf",
+      "source": "https://raw.githubusercontent.com/apache/pdfbox/trunk/pdfbox/src/test/resources/org/apache/pdfbox/pdmodel/interactive/annotation/AnnotationTypes.pdf",
+      "license": "Apache-2.0 (тестовые ресурсы Apache PDFBox)",
+      "features": [
+        "18 аннотаций Square с Popup-заметками"
+      ],
+      "size_bytes": 17547,
+      "pages": 1,
+      "status": "валидный",
+      "sha256": "d40141c738526af78389649a1391b7dc46de4cbe1e9ba571afd063a39fe19a07"
+    },
+    {
+      "name": "signed-itext-hello.pdf",
+      "source": "https://raw.githubusercontent.com/itext/itext-java/develop/kernel/src/test/resources/com/itextpdf/kernel/pdf/PdfCopyTest/hello_signed.pdf",
+      "license": "AGPL-3.0 (тестовые ресурсы iText, репозиторий itext-java)",
+      "features": [
+        "цифровая подпись: /ByteRange",
+        "/SigFlags 3",
+        "поле /FT /Sig (PKCS#7)"
+      ],
+      "size_bytes": 20191,
+      "pages": 1,
+      "status": "валидный",
+      "sha256": "18a251f753ff318443df27d863eff020aed2ed54bf59c91b353b30fcd7ab7688"
+    },
+    {
+      "name": "cyrillic-text.pdf",
+      "source": "сгенерирован локально: reportlab (python3), 6 страниц русского текста; исходный HTML в репозитории не сохраняется",
+      "license": "нет (собственный сгенерированный файл)",
+      "features": [
+        "русский текст (извлекается pdftotext)",
+        "заголовки",
+        "абзацы",
+        "маркированный список",
+        "таблица 3×4 с рамками",
+        "шрифт Times New Roman (TrueType, кириллица)"
+      ],
+      "size_bytes": 70326,
+      "pages": 6,
+      "status": "валидный",
+      "sha256": "c1f073b73a1096e036fd71c85d76699fef22ccddbec7fe00d948836653fdfb8b"
+    },
+    {
+      "name": "mixed-sizes.pdf",
+      "source": "сгенерирован локально: reportlab (python3), 5 страниц разных форматов",
+      "license": "нет (собственный сгенерированный файл)",
+      "features": [
+        "A4 портрет (595×842 pt)",
+        "A4 альбомная (842×595 pt)",
+        "Letter (612×792 pt)",
+        "A5 (420×595 pt)",
+        "A3 (842×1191 pt)",
+        "подпись размера на каждой странице"
+      ],
+      "size_bytes": 39523,
+      "pages": 5,
+      "status": "валидный",
+      "sha256": "76163523f865dc71c0e4b65becc7fdcbc60f01c683da93e4bbe40ec5782e4f38"
+    },
+    {
+      "name": "scan-150dpi.pdf",
+      "source": "сгенерирован локально: pdftoppm -r 150 -jpeg cyrillic-text.pdf, sips jpg->pdf, qpdf --empty --pages (объединение)",
+      "license": "нет (собственный сгенерированный файл)",
+      "features": [
+        "только изображения (JPEG, качество 80)",
+        "текст не извлекается (pdftotext пуст)",
+        "имитация скана 150 dpi"
+      ],
+      "size_bytes": 1172340,
+      "pages": 6,
+      "status": "валидный",
+      "sha256": "d277dc424acadbe35684959f966989f2f2ce4ebc759ec2006a715999c821ee79"
+    },
+    {
+      "name": "encrypted-user.pdf",
+      "source": "сгенерирован локально: qpdf cyrillic-text.pdf --encrypt secret owner 256 --",
+      "license": "нет (собственный сгенерированный файл)",
+      "features": [
+        "шифрование AES-256",
+        "пользовательский пароль: secret",
+        "пароль владельца: owner"
+      ],
+      "size_bytes": 69182,
+      "pages": 6,
+      "status": "валидный",
+      "sha256": "75e05467532235a614351716a397d56f9fa7394ef92483f7aab791b899972d28"
+    },
+    {
+      "name": "encrypted-owner.pdf",
+      "source": "сгенерирован локально: qpdf cyrillic-text.pdf --encrypt \"\" owner 256 --modify=none --print=none --",
+      "license": "нет (собственный сгенерированный файл)",
+      "features": [
+        "шифрование AES-256",
+        "открывается без пароля",
+        "печать и изменение запрещены (пароль владельца: owner)"
+      ],
+      "size_bytes": 69185,
+      "pages": 6,
+      "status": "валидный",
+      "sha256": "c4280f1f1e54e9d51be43bd02899b50f5540c12972588a2b4a382f1bb1a3bb3e"
+    },
+    {
+      "name": "corrupted-truncated.pdf",
+      "source": "сгенерирован локально: head -c 60% cyrillic-text.pdf",
+      "license": "нет (собственный сгенерированный файл)",
+      "features": [
+        "обрезан до 60 % байт оригинала",
+        "ожидаемо невалидный"
+      ],
+      "invalid": true,
+      "size_bytes": 42195,
+      "pages": "—",
+      "status": "ожидаемо невалидный",
+      "sha256": "d9bbd24662fad09c4a4b80c30cc0dfb110de681a684748b1cb9297725944558f"
+    },
+    {
+      "name": "corrupted-garbage.pdf",
+      "source": "сгенерирован локально: %PDF-1.4\\n + 20000 случайных байт /dev/urandom",
+      "license": "нет (собственный сгенерированный файл)",
+      "features": [
+        "заголовок PDF и случайные данные",
+        "ожидаемо невалидный"
+      ],
+      "invalid": true,
+      "size_bytes": 20009,
+      "pages": "—",
+      "status": "ожидаемо невалидный",
+      "sha256": "18f367def6399c1c40ccf9778bda21711d007006169bb828f9fcc31869e41ace"
+    }
+  ]
+}

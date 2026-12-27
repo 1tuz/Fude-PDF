@@ -1,0 +1,11 @@
+[package]
+name = "fude-core"
+description = "Document model, commands, history and validation for Fude PDF"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "MIT"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
