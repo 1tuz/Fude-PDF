@@ -8,9 +8,9 @@ on:
         options: [both, windows, linux]
         default: both
       version:
-        description: Version of the draft release with FudePDF-web.zip
+        description: Version of the release with FudePDF-web.zip
         required: true
-        default: '1.0.0'
+        default: '1.0.1'
 permissions:
   contents: read
 jobs:
@@ -18,12 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-24.04]
-        include:
-          - {os: windows-latest, format: msi, file: FudePDF-Windows-x64.msi}
-          - {os: ubuntu-24.04, format: deb, file: FudePDF-Linux-amd64.deb}
-        exclude:
-          - os: ${{ inputs.platform == 'windows' && 'ubuntu-24.04' || inputs.platform == 'linux' && 'windows-latest' || 'none' }}
+        os: ${{ fromJSON(inputs.platform == 'windows' && '["windows-latest"]' || inputs.platform == 'linux' && '["ubuntu-24.04"]' || '["windows-latest","ubuntu-24.04"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 50
     steps:
@@ -50,8 +45,8 @@ jobs:
       - name: Package with Pake
         shell: bash
         env:
-          FORMAT: ${{ matrix.format }}
-          OUTPUT: ${{ matrix.file }}
+          FORMAT: ${{ runner.os == 'Windows' && 'msi' || 'deb' }}
+          OUTPUT: ${{ runner.os == 'Windows' && 'FudePDF-Windows-x64.msi' || 'FudePDF-Linux-amd64.deb' }}
           VERSION: ${{ inputs.version }}
         run: |
           set -eu
@@ -64,7 +59,7 @@ jobs:
           node -e "console.log(require('crypto').createHash('sha256').update(require('fs').readFileSync(process.env.OUTPUT)).digest('hex'))"
       - uses: actions/upload-artifact@v6
         with:
-          name: ${{ matrix.format }}
-          path: ${{ matrix.file }}
+          name: ${{ runner.os == 'Windows' && 'msi' || 'deb' }}
+          path: ${{ runner.os == 'Windows' && 'FudePDF-Windows-x64.msi' || 'FudePDF-Linux-amd64.deb' }}
           if-no-files-found: error
           retention-days: 2

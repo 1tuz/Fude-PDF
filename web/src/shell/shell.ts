@@ -11,7 +11,7 @@ import type { Viewer } from "../viewer/viewer";
 import { registerAction, registerDialog, renderDialog, runAction } from "../features/registry";
 import type { DialogHandle } from "../ui/dialog";
 import { renderPages } from "./pages";
-import { mountCatalog } from "./catalog";
+import { canUseTool, mountCatalog } from "./catalog";
 import { renderInspector } from "./inspector";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => byId<T>(id);
@@ -94,9 +94,6 @@ export function mountShell(instance: Viewer): void {
     const target = event.target instanceof Element ? event.target : null;
     const element = target?.closest<HTMLElement>("[data-action]");
     if (!element || (element as HTMLButtonElement).disabled) return;
-    if (!currentDoc() && ["edit","mark","sign","forms","ocr"].includes(element.dataset.action!)) {
-      toast("Сначала откройте PDF"); return;
-    }
     run(element.dataset.action!, event, element);
   });
   byId("modal").addEventListener("click", (event) => {
@@ -180,8 +177,9 @@ function render(state: AppState, previous: AppState): void {
     byId("history").innerHTML = "";
     byId("tabs").innerHTML = fileButton(null, state);
     byId("inspector").innerHTML = "";
-    if (lastKey !== "welcome") {
-      lastKey = "welcome";
+    const welcomeKey = "welcome:" + state.settings.language;
+    if (lastKey !== welcomeKey) {
+      lastKey = welcomeKey;
       renderWelcome(state);
     }
     renderBusy(null);
@@ -263,7 +261,7 @@ function history(doc: DocState): string {
 
 function rail(state: AppState, doc: DocState | null): string {
   const dark = state.theme === "dark";
-  const mode = doc?.mode ?? "edit";
+  const mode = doc?.status === "ready" ? doc.mode : null;
   const extra: [string, string, string][] = [["all", "layout-grid", "Все инструменты"], ["theme", dark ? "sun" : "moon", "Сменить тему"], ["help", "circle-help", "Справка"]];
   return railItems
     .concat(extra)
@@ -271,8 +269,9 @@ function rail(state: AppState, doc: DocState | null): string {
       const lead = index === 5 ? "<hr>" : index === 6 ? filler : "";
       const secondary = index > 5;
       const active = !secondary && mode === action;
+      const disabled = !canUseTool(action, doc?.status === "ready");
       const label = index === 5 ? (phone() ? "Ещё" : "Все<br>инструменты") : esc(title);
-      return `${lead}<button type="button" data-action="${action}" class="${secondary ? "secondary" : active ? "active" : ""}" title="${esc(title)}" aria-label="${esc(title)}" ${index < 2 ? `aria-pressed="${active}"` : ""}><i>${icon(name, secondary ? 21 : 23)}</i>${label}</button>`;
+      return `${lead}<button type="button" ${disabled ? "disabled" : ""} data-action="${action}" class="${secondary ? "secondary" : active ? "active" : ""}" title="${esc(title)}" aria-label="${esc(title)}" ${index < 2 ? `aria-pressed="${active}"` : ""}><i>${icon(name, secondary ? 21 : 23)}</i>${label}</button>`;
     })
     .join("");
 }
@@ -410,7 +409,7 @@ function renderOpenDialog(state: AppState, doc: DocState | null): void {
   }
 }
 
-const WITHOUT_DOCUMENT = new Set<DialogState["name"]>(["catalog", "help", "settings", "imagesToPdf", "scan", "merge", "recent"]);
+const WITHOUT_DOCUMENT = new Set<DialogState["name"]>(["catalog", "help", "settings", "imagesToPdf", "scan", "merge", "recent", "flows"]);
 
 /** A stand-in for the windows that open before any document: they never read its pages. */
 const placeholder: DocState = {
@@ -584,6 +583,7 @@ function bindExitWarning(): void {
 
 function run(action: string, event: Event, element: HTMLElement): boolean {
   const name = action.split(":")[0];
+  if (railItems.some(([key]) => key === name) && !canUseTool(name, currentDoc()?.status === "ready")) return false;
   const handler = actions.get(name);
   if (handler) {
     handler(action.slice(name.length + 1), event, element);

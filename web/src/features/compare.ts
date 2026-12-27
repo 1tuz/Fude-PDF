@@ -1,7 +1,8 @@
 import { rectToPage, rectToView } from "../viewer/geometry";
 import { EngineClient } from "../engine/client";
 import type { ComparisonChange, Rect } from "../engine/types";
-import { exportBytes, openDialog, reportError, runTask } from "../state/actions";
+import { exportBytes, openDialog, reportError, runTask, store } from "../state/actions";
+import { runtimeOf } from "../state/store";
 import { esc } from "../ui/dom";
 import { closeSide, openSide, sideThumbnail, type SideDocument, type SidePage } from "../viewer/pdfdocs";
 import { visualDiff } from "./visual-diff";
@@ -31,6 +32,8 @@ export function register(): void {
     const results=handle.root.querySelector<HTMLElement>(".results")!;
     const sides=new Set<SideDocument>(); let closed=false;
     handle.signal.addEventListener("abort",()=>{closed=true; for(const side of sides) closeSide(side); sides.clear();},{once:true});
+    button.disabled = true;
+    input.onchange = () => { button.disabled = !input.files?.length; };
     button.onclick=()=>void(async()=>{
       const file=input.files?.[0]; if(!file){results.textContent="Выберите PDF";return;}
       button.disabled=true; results.textContent="Сравнение документов…";
@@ -38,10 +41,12 @@ export function register(): void {
         const other=new Uint8Array(await file.arrayBuffer());
         const password=handle.root.querySelector<HTMLInputElement>("#otherPassword")!.value || undefined;
         const currentPassword=handle.root.querySelector<HTMLInputElement>("#currentPassword")!.value || undefined;
-        const exported=await exportBytes(doc.id); if(!exported||closed)return;
-        const comparison=await runTask(doc.id,"Сравнение…",async()=>{const client=new EngineClient();try{await client.open(exported.bytes,currentPassword);return await client.compareWith(other,password);}finally{client.dispose();}});
+        const current=store.get().docs.find(item=>item.id===doc.id); if(!current||current.status!=="ready")return;
+        const bytes=current.snapshot.view.revision===0 ? await runtimeOf(doc.id).client.originalBytes() : (await exportBytes(doc.id))?.bytes;
+        if(!bytes||closed)return;
+        const comparison=await runTask(doc.id,"Сравнение…",async()=>{const client=new EngineClient();try{await client.open(bytes,currentPassword);return await client.compareWith(other,password);}finally{client.dispose();}});
         if(!comparison||closed){if(!closed)results.textContent="Не удалось сравнить документы.";return;}
-        const a=await openSide(exported.bytes,currentPassword,MAX_PAGES); if(closed){closeSide(a);return;} sides.add(a);
+        const a=await openSide(bytes,currentPassword,MAX_PAGES); if(closed){closeSide(a);return;} sides.add(a);
         const b=await openSide(other,password,MAX_PAGES); if(closed){closeSide(b);return;} sides.add(b);
         const count=Math.min(comparison.pagesA,comparison.pagesB,MAX_PAGES); let checked=0; let reason=""; const start=performance.now();
         for(let i=0;i<count && !closed;i++) {
@@ -92,7 +97,7 @@ export function register(): void {
           }
         };
         await renderSide(a,"pageA",".old"); if(!closed) await renderSide(b,"pageB",".new");
-      }catch(error){if(!closed){results.textContent="Не удалось завершить сравнение документов.";reportError(error);}}finally{for(const side of sides)closeSide(side);sides.clear();if(!closed)button.disabled=false;}
+      }catch(error){if(!closed){results.textContent="Не удалось завершить сравнение документов.";reportError(error);}}finally{for(const side of sides)closeSide(side);sides.clear();if(!closed)button.disabled=!input.files?.length;}
     })();
   });
 }

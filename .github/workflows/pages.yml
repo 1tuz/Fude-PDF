@@ -4,7 +4,7 @@ on:
     inputs:
       version:
         required: true
-        default: '1.0.0'
+        default: '1.0.1'
         description: Release version
 permissions:
   contents: read

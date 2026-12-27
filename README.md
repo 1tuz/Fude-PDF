@@ -71,7 +71,7 @@ For browser checks on macOS, compile the WebKit harness in web with `swiftc scri
 Build web/dist, then zip its contents as FudePDF-web.zip at the root of the archive. Attach the archive to a versioned GitHub release. The desktop workflow runs Pake on Windows and Linux. For macOS, run the following command on Apple silicon from web and use the resulting disk image.
 
 ```sh
-npx --yes pake-cli@3.23.0 ./dist --name FudePDF --title "Fude PDF" --app-version 1.0.0 --identifier io.github.1tuz.fudepdf --width 1360 --height 900 --icon ./dist/fude.png --targets dmg --json
+npx --yes pake-cli@3.23.0 ./dist --name FudePDF --title "Fude PDF" --app-version 1.0.1 --identifier io.github.1tuz.fudepdf --width 1360 --height 900 --icon ./dist/fude.png --targets dmg --json
 ```
 
 Publish the packages using the names in the download table and attach SHA256SUMS. The Pages workflow verifies the checksums and deploys the editor and installers together.

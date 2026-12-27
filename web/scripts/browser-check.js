@@ -29,12 +29,29 @@ try {
     click("language:"+lang); await wait(100);
     assert(document.documentElement.lang === lang && q("#dropZone [data-action=open]").innerText.trim().includes(label),"welcome language "+lang+" "+q("#dropZone").innerText);
   }
+  const needsPDF = ["edit","mark","sign","forms","ocr","export"];
+  for (const id of needsPDF) {
+    const button = action(id);
+    assert(button?.disabled && !button.classList.contains("active"),"start screen action "+id);
+    button.click();
+    assert(!q("dialog").open && !q("#toast").textContent,"disabled tool "+id);
+  }
+  click("all");
+  assert(action("tool:forms").disabled && action("tool:archive").disabled,"disabled catalog tools");
+  for (const id of ["merge","imagesToPdf","flows","scan","help","theme"]) assert(!action("tool:"+id).disabled,"available "+id);
+  click("tool:flows");
+  assert(action("flowRun").disabled && action("flowSave").disabled,"empty flow");
+  click("flowAdd");assert(action("flowRun").disabled && !action("flowSave").disabled,"batch requires files");click("close");
+  click("all");click("tool:merge");assert(action("doMerge").disabled,"empty merge");click("close");
+  click("all");click("tool:imagesToPdf");assert(q("dialog button.primary").disabled,"empty images");click("close");
+  log("start screen tools OK");
   click("sample");
   await until(()=>q(".base")?.width>50 && q(".base").width!==300 && q(".selFrame") && q("#count").textContent === "6","sample");
   await wait(500);
   const rect=q(".base").getBoundingClientRect();
   assert(rect.y>0 && rect.bottom<innerHeight && rect.x>=0,"page fit");
   assert(q(".base").getContext("2d").getImageData(10,10,1,1).data[3]>0, "blank page");
+  for (const id of needsPDF) assert(!action(id).disabled,"ready action "+id);
   log("sample "+innerWidth+" "+innerHeight+" "+q("#inspector").innerText.slice(0,55));
   if (window.denied) {
     click("sign");assert(q("#keepSign").disabled,"disabled storage");click("close");

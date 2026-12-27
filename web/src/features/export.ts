@@ -45,7 +45,6 @@ async function raster(doc: DocState, format: "print" | "png" | "jpeg", all: bool
 export function register(): void {
   for (const name of ["export","print"] as const) registerAction(name, () => {
     if (currentDoc()?.status === "ready") openDialog({name});
-    else toast("Сначала откройте PDF");
   });
   registerDialog("file", (_dialog, handle, doc) => {
     handle.setBody(entry("fileCommand:open","file-plus-2","Открыть PDF") +

@@ -19,7 +19,7 @@ export function register(): void {
     void (async () => {
       const bytes = await runTask(doc.id, "Преобразование…", async () => {
         // A scan without a recognised layer would turn into a Word file without a single word.
-        if (kind === "docx" && !(await hasText(doc.id, doc.snapshot.view.pages))) {
+        if (!(await hasText(doc.id, doc.snapshot.view.pages))) {
           toast("В документе нет текста, только изображения. Распознайте текст (OCR) и повторите преобразование.", 8000);
           return null;
         }
@@ -55,6 +55,9 @@ export function register(): void {
     const input = handle.root.querySelector<HTMLInputElement>("input")!;
     const button = handle.root.querySelector<HTMLButtonElement>("button")!;
     const status = handle.root.querySelector<HTMLElement>('[role="status"]')!;
+    const updateButton = () => { button.disabled = !input.files?.length && !dialog.files?.length; };
+    input.onchange = updateButton;
+    updateButton();
     button.onclick = () => void (async () => {
       const files = input.files?.length ? Array.from(input.files) : (dialog.files ?? []).map((item) => item.file);
       if (!files.length) { status.textContent = "Выберите изображения"; return; }

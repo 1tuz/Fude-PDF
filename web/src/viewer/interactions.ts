@@ -514,7 +514,7 @@ export function attachInteractions(instance: Viewer): void {
 
   window.addEventListener("keydown", (event) => {
     const doc = currentDoc();
-    if (!doc) return;
+    if (doc?.status !== "ready") return;
     if (event.code === "Space" && !isTyping(event.target) && !(event.target instanceof HTMLButtonElement)) {
       spaceHeld = true;
       container.classList.add("pan");

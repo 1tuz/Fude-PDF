@@ -48,7 +48,7 @@ final class Test: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
     }
     func webView(_ view:WKWebView,didFinish navigation:WKNavigation!) {
         let js = try! String(contentsOfFile:args.contains("geometry") ? "scripts/geometry-check.js" : "scripts/browser-check.js",encoding:.utf8)
-        web.callAsyncJavaScript(js,arguments:["TEST_FIXTURES":URL(fileURLWithPath:"../tests/fixtures").standardizedFileURL.path],in:nil,in:.page) { result in
+        web.callAsyncJavaScript("return await (window.checkRunning = (async () => {\n" + js + "\n})());",arguments:["TEST_FIXTURES":URL(fileURLWithPath:"../tests/fixtures").standardizedFileURL.path],in:nil,in:.page) { result in
             switch result {
             case .success(let value):
                 if String(describing:value) == "restart" {

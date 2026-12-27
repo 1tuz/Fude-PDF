@@ -1,9 +1,10 @@
 // «Все инструменты» and the help dialog. The catalogue lists every tool with the action
 // that starts it; the features own those actions, so nothing here knows about PDFs.
 import { registerAction, registerDialog } from "../features/registry";
-import { currentDoc, toast } from "../state/actions";
+import { currentDoc, toast, store } from "../state/actions";
 import { byId, esc, icon } from "../ui/dom";
 import { currentDialog, type DialogHandle } from "../ui/dialog";
+import { translate, translateStatus } from "../ui/i18n";
 import { trigger } from "./shell";
 
 /** Action, Lucide icon, title. */
@@ -73,7 +74,11 @@ const LIBRARY: [string, Entry[]][] = [
 ];
 
 /** Tools that work without an open document. */
-const WITHOUT_DOCUMENT = new Set(["theme", "help", "imagesToPdf", "scan", "merge", "settings"]);
+const WITHOUT_DOCUMENT = new Set(["all", "theme", "help", "imagesToPdf", "scan", "merge", "settings", "flows"]);
+
+export function canUseTool(action: string, ready: boolean): boolean {
+  return action !== "archive" && (ready || WITHOUT_DOCUMENT.has(action));
+}
 
 const SHORTCUTS: [string, string][] = [
   ["Ctrl / ⌘ + Z · Ctrl / ⌘ + Shift + Z", "Отменить · повторить"],
@@ -86,18 +91,22 @@ const SHORTCUTS: [string, string][] = [
 ];
 
 function entryButton(entry: Entry, hasDocument: boolean): string {
-  const blocked = !hasDocument && !WITHOUT_DOCUMENT.has(entry[0]);
-  return `<button type="button" data-action="tool:${esc(entry[0])}" class="entry"${blocked ? " disabled" : ""} title="${esc(entry[2])}${blocked ? " — сначала откройте PDF" : ""}">${icon(entry[1])}<span>${esc(entry[2])}</span></button>`;
+  const blocked = !canUseTool(entry[0], hasDocument);
+  const hint = entry[0] === "archive"
+    ? "PDF/A-2a пока недоступен: движок не создаёт обязательную структуру документа."
+    : "Сначала откройте PDF";
+  return `<button type="button" data-action="tool:${esc(entry[0])}" class="entry"${blocked ? " disabled" : ""} title="${esc(blocked ? translateStatus(hint, store.get().settings.language) : entry[2])}">${icon(entry[1])}<span>${esc(entry[2])}</span></button>`;
 }
 
 function catalogDialog(dialog: { filter?: string }, handle: DialogHandle): void {
   handle.root.innerHTML = `<input type="search" id="filter" placeholder="Найти инструмент" aria-label="Найти инструмент" autocomplete="off"><div id="library"></div>`;
-  const hasDocument = !!currentDoc();
+  const hasDocument = currentDoc()?.status === "ready";
+  const lang = store.get().settings.language;
   const filter = byId<HTMLInputElement>("filter");
   const library = byId("library");
   const show = (): void => {
     const query = filter.value.trim().toLowerCase();
-    const shown = LIBRARY.map(([group, entries]) => [group, entries.filter((entry) => `${group} ${entry[2]} ${entry[0]}`.toLowerCase().includes(query))] as [string, Entry[]]).filter(([, entries]) => entries.length > 0);
+    const shown = LIBRARY.map(([group, entries]) => [group, entries.filter((entry) => `${group} ${entry[2]} ${entry[0]} ${translate(group, lang)} ${translate(entry[2], lang)}`.toLowerCase().includes(query))] as [string, Entry[]]).filter(([, entries]) => entries.length > 0);
     library.innerHTML = shown.length
       ? shown.map(([group, entries]) => `<section><h3>${esc(group)}</h3>${entries.map((entry) => entryButton(entry, hasDocument)).join("")}</section>`).join("")
       : "<p>Ничего не найдено. Попробуйте другое название.</p>";
@@ -130,11 +139,8 @@ export function mountCatalog(): void {
   registerDialog("help", (_dialog, handle) => helpDialog(handle));
   registerAction("tool", (arg) => {
     // The tool opens its own window or acts at once; the catalogue steps aside first.
+    if (!canUseTool(arg, currentDoc()?.status === "ready")) return;
     currentDialog()?.close();
-    if (!currentDoc() && !WITHOUT_DOCUMENT.has(arg)) {
-      toast("Сначала откройте PDF", 3000);
-      return;
-    }
     if (!trigger(arg)) toast("Инструмент недоступен", 3000);
   });
 }

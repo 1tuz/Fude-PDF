@@ -213,8 +213,8 @@ export async function sideThumbnail(side: SideDocument, index: number, width: nu
   const pdfPage = await sideDocs.page(side.key, index);
   const viewport = pdfPage.getViewport({ scale: 2 * width / page.width });
   const canvas = document.createElement("canvas");
-  canvas.width = Math.ceil(viewport.width);
-  canvas.height = Math.ceil(viewport.height);
+  canvas.width = Math.max(1, Math.round(viewport.width));
+  canvas.height = Math.max(1, Math.round(viewport.height));
   await pdfPage.render({canvas, viewport}).promise;
   return canvas;
 }

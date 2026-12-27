@@ -50,12 +50,15 @@ export function register(): void {
     const initial = (dialog as Extract<DialogState, {name:"merge"}>).files?.map(item => item.file) ?? [];
     let files = initial;
     handle.root.innerHTML = `<label>PDF в порядке объединения<input type="file" id="mergeFiles" accept="application/pdf,.pdf" multiple></label><p id="mergeList"></p><label>Пароль выбранных файлов, если он одинаковый<input id="mergePassword" type="password" autocomplete="off"></label>${note("Файлы добавляются к открытому документу. Если документа нет, первый файл станет основой.")}${confirmButtons("doMerge", "Объединить")}`;
-    const list = byId("mergeList"); const render = () => { list.innerHTML = files.map((f,i) => `<span>${esc(f.name)} <button type="button" data-action="mergeUp:${i}" ${i === 0 ? "disabled" : ""}>↑</button> <button type="button" data-action="mergeRemove:${i}">Удалить</button></span><br>`).join(""); }; render();
+    const minimum = currentDoc()?.status === "ready" ? 1 : 2;
+    const list = byId("mergeList"); const render = () => {
+      handle.root.querySelector<HTMLButtonElement>('[data-action="doMerge"]')!.disabled = files.length < minimum;
+      list.innerHTML = files.map((f,i) => `<span>${esc(f.name)} <button type="button" data-action="mergeUp:${i}" ${i === 0 ? "disabled" : ""}>↑</button> <button type="button" data-action="mergeRemove:${i}">Удалить</button></span><br>`).join(""); }; render();
     registerAction("mergeUp", arg => { const i = Number(arg); if (i > 0 && i < files.length) [files[i-1], files[i]] = [files[i], files[i-1]]; render(); });
     registerAction("mergeRemove", arg => { files.splice(Number(arg), 1); render(); });
-    byId<HTMLInputElement>("mergeFiles").onchange = e => { files = Array.from((e.target as HTMLInputElement).files ?? []); render(); };
+    byId<HTMLInputElement>("mergeFiles").onchange = e => { files.push(...Array.from((e.target as HTMLInputElement).files ?? [])); (e.target as HTMLInputElement).value = ""; render(); };
     registerAction("doMerge", () => void (async () => {
-      if (!files.length) return toast("Выберите PDF");
+      if (files.length < minimum) return;
       try { const password = byId<HTMLInputElement>("mergePassword").value || undefined; let doc = currentDoc(); let start = 0;
         if (!doc) { const id = await openDocument({bytes:new Uint8Array(await files[0].arrayBuffer()),name:files[0].name}, {password}); doc = currentDoc(); if (!doc || doc.id !== id || doc.status !== "ready") return; start = 1; }
         for (const file of files.slice(start)) { const source = await addSource(doc.id, new Uint8Array(await file.arrayBuffer()), password); if (!source) return; const result = await runtime(doc.id).client.insertPages(source.source, null, source.pages.map((_, i) => i)); adoptSnapshot(doc.id, result.snapshot); await refreshBase(doc.id); }
