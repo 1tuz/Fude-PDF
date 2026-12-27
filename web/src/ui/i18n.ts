@@ -943,6 +943,8 @@ export function mountTranslations(getLanguage: () => Language, getDialog: () => 
   const refresh = () => {
     const language = getLanguage();
     document.documentElement.lang = language;
+    const title = { ru: "Fude PDF · Редактор", en: "Fude PDF · Editor", ja: "Fude PDF · エディター" }[language];
+    if (document.title !== title) document.title = title;
     for (const root of document.querySelectorAll("header, #rail, #toolbar, #zoom, #welcome, #pages .panelHead, #inspector, #busy, #toast, #modal")) {
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       while (walker.nextNode()) {

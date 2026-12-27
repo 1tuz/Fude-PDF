@@ -22,7 +22,9 @@ const snapshot = async name => {
 };
 try {
   await until(()=>action("sample"),"welcome");
-  await wait(450);
+  assert(!document.body.hasAttribute("inert"),"tools registered at first paint");
+  click("all");click("tool:flows");
+  assert(action("flowRun")?.disabled,"workflow available on first interaction");click("close");
   assert(q("#welcome").scrollWidth <= q("#welcome").clientWidth + 2 && action("sample").getBoundingClientRect().top > 0, "welcome fit");
   if (document.body.classList.contains("dark")) click("theme");
   for (const [lang, label] of [["ja","PDFを開く"], ["en","Open PDF"], ["ru","Открыть PDF"]]) {

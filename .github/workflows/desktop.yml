@@ -7,10 +7,14 @@ on:
         type: choice
         options: [both, windows, linux]
         default: both
+      attach:
+        description: Attach both packages to the existing release
+        type: boolean
+        default: false
       version:
         description: Version of the release with FudePDF-web.zip
         required: true
-        default: '1.0.1'
+        default: '1.0.2'
 permissions:
   contents: read
 jobs:
@@ -63,3 +67,26 @@ jobs:
           path: ${{ runner.os == 'Windows' && 'FudePDF-Windows-x64.msi' || 'FudePDF-Linux-amd64.deb' }}
           if-no-files-found: error
           retention-days: 2
+
+  attach:
+    needs: package
+    if: inputs.attach && inputs.platform == 'both' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          merge-multiple: true
+      - name: Check both packages and attach them to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -eu
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(dpkg-deb -f FudePDF-Linux-amd64.deb Version)" = "$VERSION"
+          test "$(dpkg-deb -f FudePDF-Linux-amd64.deb Architecture)" = amd64
+          file FudePDF-Windows-x64.msi | grep -i 'MSI Installer'
+          sha256sum FudePDF-Linux-amd64.deb FudePDF-Windows-x64.msi
+          gh release upload "v$VERSION" FudePDF-Linux-amd64.deb FudePDF-Windows-x64.msi -R "$GITHUB_REPOSITORY"

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fude PDF · Редактор</title>
-<meta name="description" content="Fude PDF — редактор PDF, который работает на устройстве: документы не покидают браузер.">
+<meta name="description" content="Edit, sign and annotate PDFs on your device. Run OCR in English, Russian and Japanese without uploading documents.">
 <meta name="theme-color" content="#6741df">
 <link rel="icon" type="image/svg+xml" href="/fude.svg">
 <link rel="apple-touch-icon" href="/fude.png">
 <link rel="manifest" href="./manifest.webmanifest">
 </head>
-<body class="noPages noProps">
+<body inert class="noPages noProps">
 <header>
 <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="38" height="38" aria-hidden="true"><rect fill="#152F49" x="3" y="3" width="58" height="58" rx="14"/><path fill="#fff" d="M28 28 44 12a5.66 5.66 0 0 1 8 8L36 36Zm-3 3 8 8c-3 10-13 13-24 10 6-3 5-15 16-18Z"/><circle fill="#FB7555" cx="46" cy="46" r="6"/></svg><span>Fude PDF</span></div>
 <span class="line wide"></span>
@@ -18,7 +18,7 @@
 <div class="fill"></div>
 <span class="local"><i data-icon="shield-check"></i>На устройстве</span><span class="line wide"></span>
 <div id="history"></div><span class="line wide"></span>
-<button class="primary" data-action="export" aria-label="Экспорт"><i data-icon="download"></i><span>Экспорт</span></button>
+<button class="primary" disabled data-action="export" aria-label="Экспорт"><i data-icon="download"></i><span>Экспорт</span></button>
 </header>
 <main>
 <nav aria-label="Инструменты" id="rail"></nav>
