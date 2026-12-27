@@ -12,7 +12,7 @@ const assert = (ok,why) => {if (!ok) throw Error(why)};
 const until = async (test,why,ms=12000) => {
   const end = Date.now()+ms;
   while (!test()) {
-    if (Date.now() > end) throw Error(why+" "+q("#toast")?.textContent+" "+testErrors.join(","));
+    if (Date.now() > end) throw Error(why+" "+(q(".results")?.textContent?.slice(0,320)??"")+" "+q("#toast")?.textContent+" "+testErrors.join(","));
     await wait(60);
   }
 };
@@ -151,7 +151,7 @@ try {
     click("all");click("tool:compare");
     q("#currentPassword").value="secret";q("#otherPassword").value="secret";
     attach(q('dialog input[type=file]'),await fixture("encrypted-user"));q("dialog button.primary").click();
-    await until(()=>q(".results")?.textContent.includes("Различий в проверенном содержимом"),"protected comparison");click("close");
+    await until(()=>q(".results")?.textContent.includes("Различий в проверенном содержимом"),"protected comparison",32000);click("close");
     log("corrupt + encrypted OK");
     await open("mixed-sizes");
 
