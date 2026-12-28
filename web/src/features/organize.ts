@@ -11,7 +11,7 @@ export function register(): void {
   registerDialog("organize", (_dialog, handle, doc) => {
     const render = (): void => {
       const current = currentDoc(); if (!current) return;
-      handle.root.innerHTML = `<p>Перетащите страницу или используйте стрелки, чтобы изменить порядок.</p><div>${current.snapshot.view.pages.map((p, i) => `<div class="row" draggable="true" data-page-id="${p.id}"><span>${i + 1}. Страница</span><button data-action="orgUp:${p.id}" ${i === 0 ? "disabled" : ""}>↑</button><button data-action="orgDown:${p.id}" ${i === current.snapshot.view.pages.length - 1 ? "disabled" : ""}>↓</button><button data-action="orgRotate:${p.id}">Повернуть</button><button data-action="orgDuplicate:${p.id}">Копировать</button><button data-action="orgDelete:${p.id}" ${current.snapshot.view.pages.length === 1 ? "disabled" : ""}>Удалить</button></div>`).join("")}</div>`;
+      handle.root.innerHTML = `<p>Перетащите страницу или используйте стрелки, чтобы изменить порядок.</p><div>${current.snapshot.view.pages.map((p, i) => `<div class="row" draggable="true" data-page-id="${p.id}"><span>${i + 1}. Страница</span><button data-action="orgUp:${p.id}" ${i === 0 ? "hidden disabled" : ""}>↑</button><button data-action="orgDown:${p.id}" ${i === current.snapshot.view.pages.length - 1 ? "hidden disabled" : ""}>↓</button><button data-action="orgRotate:${p.id}">Повернуть</button><button data-action="orgDuplicate:${p.id}">Копировать</button><button data-action="orgDelete:${p.id}" ${current.snapshot.view.pages.length === 1 ? "hidden disabled" : ""}>Удалить</button></div>`).join("")}</div>`;
       let dragged: number | null = null;
       for (const row of handle.root.querySelectorAll<HTMLElement>("[data-page-id]")) {
         row.addEventListener("dragstart", event => { dragged = Number(row.dataset.pageId); event.dataTransfer?.setData("text/plain", String(dragged)); });
@@ -49,11 +49,15 @@ export function register(): void {
   registerDialog("merge", (dialog, handle) => {
     const initial = (dialog as Extract<DialogState, {name:"merge"}>).files?.map(item => item.file) ?? [];
     let files = initial;
-    handle.root.innerHTML = `<label>PDF в порядке объединения<input type="file" id="mergeFiles" accept="application/pdf,.pdf" multiple></label><p id="mergeList"></p><label>Пароль выбранных файлов, если он одинаковый<input id="mergePassword" type="password" autocomplete="off"></label>${note("Файлы добавляются к открытому документу. Если документа нет, первый файл станет основой.")}${confirmButtons("doMerge", "Объединить")}`;
+    handle.root.innerHTML = `<label>PDF в порядке объединения<input type="file" id="mergeFiles" accept="application/pdf,.pdf" multiple></label><p id="mergeList"></p><label id="mergeCredentials">Пароль выбранных файлов, если он одинаковый<input id="mergePassword" type="password" autocomplete="off"></label><p id="mergeHint" role="status"></p>${confirmButtons("doMerge", "Объединить")}`;
     const minimum = currentDoc()?.status === "ready" ? 1 : 2;
     const list = byId("mergeList"); const render = () => {
-      handle.root.querySelector<HTMLButtonElement>('[data-action="doMerge"]')!.disabled = files.length < minimum;
-      list.innerHTML = files.map((f,i) => `<span>${esc(f.name)} <button type="button" data-action="mergeUp:${i}" ${i === 0 ? "disabled" : ""}>↑</button> <button type="button" data-action="mergeRemove:${i}">Удалить</button></span><br>`).join(""); }; render();
+      const submit = handle.root.querySelector<HTMLButtonElement>('[data-action="doMerge"]')!;
+      submit.hidden = submit.disabled = files.length < minimum;
+      byId("mergeCredentials").hidden = !files.length;
+      byId("mergeHint").textContent = minimum === 1 ? "Страницы добавятся в конец открытого документа." :
+        !files.length ? "Выберите два PDF или больше." : files.length === 1 ? "Добавьте ещё один PDF." : "Объедините файлы в указанном порядке.";
+      list.innerHTML = files.map((f,i) => `<span>${esc(f.name)} <button type="button" data-action="mergeUp:${i}" ${i === 0 ? "hidden disabled" : ""}>↑</button> <button type="button" data-action="mergeRemove:${i}">Удалить</button></span><br>`).join(""); }; render();
     registerAction("mergeUp", arg => { const i = Number(arg); if (i > 0 && i < files.length) [files[i-1], files[i]] = [files[i], files[i-1]]; render(); });
     registerAction("mergeRemove", arg => { files.splice(Number(arg), 1); render(); });
     byId<HTMLInputElement>("mergeFiles").onchange = e => { files.push(...Array.from((e.target as HTMLInputElement).files ?? [])); (e.target as HTMLInputElement).value = ""; render(); };

@@ -12,6 +12,7 @@ ttf-parser = { workspace = true }
 flate2 = { workspace = true }
 image = { workspace = true }
 zip = { workspace = true }
+roxmltree = "0.21"
 crc32fast = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

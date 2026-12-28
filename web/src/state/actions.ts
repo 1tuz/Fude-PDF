@@ -243,7 +243,7 @@ function makeDocument(name: string, file: NonNullable<DocState["file"]>): { doc:
   return { doc, runtime };
 }
 
-export async function openDocument(input: { bytes: Uint8Array; name: string; handle?: FileSystemFileHandle | null }, options: { password?: string; activate?: boolean } = {}): Promise<number> {
+export async function openDocument(input: { bytes: Uint8Array; name: string; handle?: FileSystemFileHandle | null }, options: { password?: string; activate?: boolean; remember?: boolean } = {}): Promise<number> {
   const name = input.name.replace(/\.pdf$/i, "") + ".pdf";
   const prior = store.get().active;
   const created = makeDocument(name, { name: input.name, size: input.bytes.byteLength, handle: input.handle ?? null });
@@ -256,7 +256,7 @@ export async function openDocument(input: { bytes: Uint8Array; name: string; han
     recoveryBytes.delete(doc.id);
     adoptSnapshot(doc.id, snapshot);
     await refreshBase(doc.id);
-    rememberFile(doc.file!);
+    if (options.remember !== false) rememberFile(doc.file!);
   } catch (error) {
     if (isEngineError(error) && error.code === "password") {
       store.set((state) => ({ ...state, opening: false, docs: state.docs.map((item) => (item.id === doc.id ? { ...item, status: "password" } : item)) }));
@@ -337,17 +337,15 @@ function handleKey(file: { name: string; size: number }): string {
 }
 
 export function rememberFile(file: NonNullable<DocState["file"]>): void {
+  if (!store.get().settings.recent) return;
   const entry: RecentFile = { name: file.name, size: file.size, openedAt: Date.now(), handle: file.handle };
   const recent = [entry, ...store.get().recent.filter((item) => handleKey(item) !== handleKey(entry))].slice(0, 12);
   store.set((state) => ({ ...state, recent }));
-  // The list and the stored file handle are kept only while the user wants recent files.
-  if (store.get().settings.recent) {
-    storage.set(KEYS.recent, recent.map((item) => ({ ...item, handle: null })));
-    if (file.handle) {
-      const handle = file.handle;
-      const generation = recentGeneration;
-      queueRecent(async () => { if (generation === recentGeneration && store.get().settings.recent) await idbPut("handles", handle, handleKey(file)); });
-    }
+  storage.set(KEYS.recent, recent.map((item) => ({ ...item, handle: null })));
+  if (file.handle) {
+    const handle = file.handle;
+    const generation = recentGeneration;
+    queueRecent(async () => { if (generation === recentGeneration && store.get().settings.recent) await idbPut("handles", handle, handleKey(file)); });
   }
 }
 

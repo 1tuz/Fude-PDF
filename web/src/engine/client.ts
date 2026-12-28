@@ -373,6 +373,16 @@ function defaultWorker(): Worker {
  */
 export async function createImagesPdf(images: Uint8Array[], size: "fit" | "a4" | "letter" = "fit", margin = 0): Promise<Uint8Array> {
   if (!images.length) throw engineError("badArgument", "Нет изображений для документа");
+  const buffers = images.map((bytes) => bufferOf(bytes));
+  return convertToPdf({ id: 1, method: "imagesToPdf", payload: { images: buffers, size, margin } }, buffers);
+}
+
+export function importDocument(data: Uint8Array, format: string): Promise<Uint8Array> {
+  const bytes = bufferOf(data);
+  return convertToPdf({ id: 1, method: "documentToPdf", payload: { bytes, format } }, [bytes]);
+}
+
+async function convertToPdf(request: Request, buffers: ArrayBuffer[]): Promise<Uint8Array> {
   const worker = defaultWorker();
   try {
     return await new Promise<Uint8Array>((resolve, reject) => {
@@ -385,8 +395,7 @@ export async function createImagesPdf(images: Uint8Array[], size: "fit" | "a4" |
         event.preventDefault();
         reject(engineError("crashed", "Движок остановился"));
       };
-      const buffers = images.map((bytes) => bufferOf(bytes));
-      worker.postMessage({ id: 1, method: "imagesToPdf", payload: { images: buffers, size, margin } } satisfies Request, buffers);
+      worker.postMessage(request, buffers);
     });
   } finally {
     worker.terminate();

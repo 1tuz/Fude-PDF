@@ -3,6 +3,7 @@
 declare module "*/wasm/fude.js" {
   const init: () => Promise<unknown>;
   export default init;
+  export function documentToPdf(bytes: Uint8Array, format: string): Uint8Array;
   export function fontMetrics(): string;
   export class Engine {
     static open(bytes: Uint8Array, password?: string): Engine;

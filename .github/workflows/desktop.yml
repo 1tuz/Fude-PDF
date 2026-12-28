@@ -14,11 +14,35 @@ on:
       version:
         description: Version of the release with FudePDF-web.zip
         required: true
-        default: '1.0.2'
+        default: '1.1.0'
 permissions:
   contents: read
 jobs:
+  # Draft releases require push access. Keep it out of the Pake build jobs.
+  editor:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch the self-contained editor
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -eu
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          asset=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" |
+            jq -r --arg tag "v$VERSION" '.[] | select(.tag_name == $tag) | .assets[] | select(.name == "FudePDF-web.zip") | .id')
+          [[ "$asset" =~ ^[0-9]+$ ]]
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$asset" > FudePDF-web.zip
+      - uses: actions/upload-artifact@v6
+        with:
+          name: editor
+          path: FudePDF-web.zip
+          retention-days: 2
+
   package:
+    needs: editor
     strategy:
       fail-fast: false
       matrix:
@@ -29,15 +53,13 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-      - name: Fetch the self-contained editor
+      - uses: actions/download-artifact@v6
+        with:
+          name: editor
+      - name: Extract the editor
         shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ inputs.version }}
         run: |
           set -eu
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          gh release download "v$VERSION" -R "$GITHUB_REPOSITORY" -p FudePDF-web.zip
           python -m zipfile -e FudePDF-web.zip site
           test -s site/index.html
           test -s site/fude.png

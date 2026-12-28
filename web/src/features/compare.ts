@@ -32,8 +32,14 @@ export function register(): void {
     const results=handle.root.querySelector<HTMLElement>(".results")!;
     const sides=new Set<SideDocument>(); let closed=false;
     handle.signal.addEventListener("abort",()=>{closed=true; for(const side of sides) closeSide(side); sides.clear();},{once:true});
-    button.disabled = true;
-    input.onchange = () => { button.disabled = !input.files?.length; };
+    const update = () => {
+      button.hidden = button.disabled = !input.files?.length;
+      for (const password of handle.root.querySelectorAll('input[type="password"]')) {
+        password.closest("label")!.hidden = button.hidden;
+      }
+    };
+    input.onchange = update;
+    update();
     button.onclick=()=>void(async()=>{
       const file=input.files?.[0]; if(!file){results.textContent="Выберите PDF";return;}
       button.disabled=true; results.textContent="Сравнение документов…";

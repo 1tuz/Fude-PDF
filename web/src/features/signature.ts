@@ -115,8 +115,11 @@ export function register(): void {
     let width = 3, color = "#142947", name = "";
     function show(tab: number) {
       error.textContent = "";
+      const saved = available ? read() : [];
+      if (tab === 3 && !saved.length) tab = 0;
       modes.replaceChildren();
       ["Нарисовать","Ввести","Файл","Сохранённые"].forEach((label, i) => {
+        if (i === 3 && !saved.length) return;
         const button = document.createElement("button");
         button.textContent = label;
         button.setAttribute("aria-pressed", String(tab === i));
@@ -124,8 +127,7 @@ export function register(): void {
         modes.append(button);
       });
       if (tab === 3) {
-        const saved = read();
-        panel.innerHTML = "<p>" + (saved.length ? "Выберите подпись для вставки на текущую страницу." : "Здесь появятся подписи, которые вы сохраните в этом браузере.") + "</p>";
+        panel.innerHTML = "<p>Выберите подпись для вставки на текущую страницу.</p>";
         saved.forEach((s,i) => {
           const row = document.createElement("div");
           row.className = "row savedSign";
@@ -166,7 +168,7 @@ export function register(): void {
           byId<HTMLButtonElement>("undoInk").disabled = byId<HTMLButtonElement>("clearInk").disabled = !lines.length;
         } else if (sample) paint(pad,sample);
         hint.hidden = !!sample;
-        insert.disabled = !sample;
+        insert.hidden = insert.disabled = !sample;
       }
       function options<T extends string | number>(id:string, values:T[], labels:string[], active:T, choose:(v:T)=>void) {
         const wrap = byId(id);
@@ -220,6 +222,7 @@ export function register(): void {
         };
       }
       check.disabled = !available;
+      check.closest("label")!.hidden = !available;
       check.onchange = () => { insert.textContent = check.checked ? "Сохранить и вставить" : "Вставить"; };
       insert.onclick = () => { if (sample && (!check.checked || save(sample))) void place(sample); };
       redraw();

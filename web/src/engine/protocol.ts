@@ -30,6 +30,7 @@ export type Method =
   | "toXlsx"
   | "links"
   | "fontMetrics"
+  | "documentToPdf"
   | "imagesToPdf";
 
 export interface Request {

@@ -20,18 +20,24 @@ export function register(): void {
   registerAction("flows", () => openDialog({name:"flows"}));
   registerDialog("flows", (_dialog, handle) => {
     let steps: FlowStep[] = [];
-    handle.root.innerHTML = `<label>Название<input id="flowName" value="Моя цепочка" maxlength="120"></label><label>Шаг<select id="flowChoice">${Object.entries(choices).map(([key,v])=>`<option value="${key}">${v.label}</option>`).join("")}</select></label><button data-action="flowAdd">Добавить шаг</button><div id="flowSteps"></div><div class="row"><button data-action="flowSave">Сохранить цепочку</button><button data-action="flowLoad">Загрузить сохранённую</button></div><label>Файлы для пакетной обработки<input id="flowFiles" type="file" accept="application/pdf,.pdf" multiple></label><label>Пароль файлов, если он одинаковый<input id="flowPassword" type="password" autocomplete="off"></label>${note("Без выбранных файлов цепочка применяется к открытому документу. Пакетные копии скачиваются отдельно; ошибки показываются для каждого файла.")}<button class="primary" data-action="flowRun">Запустить</button><div id="flowResults" aria-live="polite"></div>`;
+    handle.root.innerHTML = `<label>Название<input id="flowName" value="Моя цепочка" maxlength="120"></label><label>Шаг<select id="flowChoice">${Object.entries(choices).map(([key,v])=>`<option value="${key}">${v.label}</option>`).join("")}</select></label><button data-action="flowAdd">Добавить шаг</button><div id="flowSteps"></div><div class="row"><button data-action="flowSave">Сохранить цепочку</button><button data-action="flowLoad">Загрузить сохранённую</button></div><label>Файлы для пакетной обработки<input id="flowFiles" type="file" accept="application/pdf,.pdf" multiple></label><label id="flowCredentials">Пароль файлов, если он одинаковый<input id="flowPassword" type="password" autocomplete="off"></label>${note("Без выбранных файлов цепочка применяется к открытому документу. Пакетные копии скачиваются отдельно; ошибки показываются для каждого файла.")}<button class="primary" data-action="flowRun">Запустить</button><div id="flowResults" aria-live="polite"></div>`;
     const name = byId<HTMLInputElement>("flowName");
     const filesInput = byId<HTMLInputElement>("flowFiles");
     const updateButtons = () => {
       const valid = !!name.value.trim() && steps.length > 0;
+      byId("flowCredentials").hidden = !filesInput.files?.length;
+      byId("flowFiles").closest("label")!.hidden = !steps.length && !filesInput.files?.length;
       handle.root.querySelector<HTMLButtonElement>('[data-action="flowSave"]')!.disabled = !valid;
       handle.root.querySelector<HTMLButtonElement>('[data-action="flowRun"]')!.disabled =
         !valid || (!filesInput.files?.length && currentDoc()?.status !== "ready");
       handle.root.querySelector<HTMLButtonElement>('[data-action="flowLoad"]')!.disabled = !storage.get<Flow | null>(KEYS.flows, null)?.steps?.length;
+      for (const action of ["flowRun","flowSave","flowLoad"]) {
+        const button = handle.root.querySelector<HTMLButtonElement>(`[data-action="${action}"]`)!;
+        button.hidden = button.disabled;
+      }
     };
     name.oninput = filesInput.onchange = updateButtons;
-    const render=()=> { updateButtons(); byId("flowSteps").innerHTML=steps.map((step,i)=>`<div class="row"><span>${i+1}. ${esc(Object.values(choices).find(c=>c.step.op===step.op)?.label ?? step.op)}</span><button data-action="flowUp:${i}" ${i===0?"disabled":""}>↑</button><button data-action="flowRemove:${i}">Удалить</button></div>`).join(""); };
+    const render=()=> { updateButtons(); byId("flowSteps").innerHTML=steps.map((step,i)=>`<div class="row"><span>${i+1}. ${esc(Object.values(choices).find(c=>c.step.op===step.op)?.label ?? step.op)}</span><button data-action="flowUp:${i}" ${i===0?"hidden disabled":""}>↑</button><button data-action="flowRemove:${i}">Удалить</button></div>`).join(""); };
     registerAction("flowAdd",()=>{steps.push(structuredClone(choices[byId<HTMLSelectElement>("flowChoice").value].step));render();});
     registerAction("flowRemove",arg=>{steps.splice(Number(arg),1);render();});
     registerAction("flowUp",arg=>{const i=Number(arg);if(i>0&&i<steps.length) [steps[i-1],steps[i]]=[steps[i],steps[i-1]];render();});

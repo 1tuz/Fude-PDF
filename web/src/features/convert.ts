@@ -55,7 +55,8 @@ export function register(): void {
     const input = handle.root.querySelector<HTMLInputElement>("input")!;
     const button = handle.root.querySelector<HTMLButtonElement>("button")!;
     const status = handle.root.querySelector<HTMLElement>('[role="status"]')!;
-    const updateButton = () => { button.disabled = !input.files?.length && !dialog.files?.length; };
+    const updateButton = () => { button.hidden = button.disabled = !input.files?.length && !dialog.files?.length;
+      handle.root.querySelector("select")!.closest("label")!.hidden = button.hidden; };
     input.onchange = updateButton;
     updateButton();
     button.onclick = () => void (async () => {

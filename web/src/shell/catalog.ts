@@ -4,7 +4,7 @@ import { registerAction, registerDialog } from "../features/registry";
 import { currentDoc, toast, store } from "../state/actions";
 import { byId, esc, icon } from "../ui/dom";
 import { currentDialog, type DialogHandle } from "../ui/dialog";
-import { translate, translateStatus } from "../ui/i18n";
+import { translate } from "../ui/i18n";
 import { trigger } from "./shell";
 
 /** Action, Lucide icon, title. */
@@ -56,7 +56,6 @@ const LIBRARY: [string, Entry[]][] = [
     [
       ["docx", "file-text", "PDF в Word"],
       ["xlsx", "table-2", "PDF в Excel"],
-      ["archive", "file-check-2", "Архивный PDF/A-2a"],
       ["extractImages", "image", "Извлечь изображения"],
       ["export", "download", "PDF, JPEG и PNG"],
     ],
@@ -90,12 +89,8 @@ const SHORTCUTS: [string, string][] = [
   ["Enter · Esc", "Подтвердить в диалоге · закрыть"],
 ];
 
-function entryButton(entry: Entry, hasDocument: boolean): string {
-  const blocked = !canUseTool(entry[0], hasDocument);
-  const hint = entry[0] === "archive"
-    ? "PDF/A-2a пока недоступен: движок не создаёт обязательную структуру документа."
-    : "Сначала откройте PDF";
-  return `<button type="button" data-action="tool:${esc(entry[0])}" class="entry"${blocked ? " disabled" : ""} title="${esc(blocked ? translateStatus(hint, store.get().settings.language) : entry[2])}">${icon(entry[1])}<span>${esc(entry[2])}</span></button>`;
+function entryButton(entry: Entry): string {
+  return `<button type="button" data-action="tool:${esc(entry[0])}" class="entry" title="${esc(entry[2])}">${icon(entry[1])}<span>${esc(entry[2])}</span></button>`;
 }
 
 function catalogDialog(dialog: { filter?: string }, handle: DialogHandle): void {
@@ -106,9 +101,9 @@ function catalogDialog(dialog: { filter?: string }, handle: DialogHandle): void 
   const library = byId("library");
   const show = (): void => {
     const query = filter.value.trim().toLowerCase();
-    const shown = LIBRARY.map(([group, entries]) => [group, entries.filter((entry) => `${group} ${entry[2]} ${entry[0]} ${translate(group, lang)} ${translate(entry[2], lang)}`.toLowerCase().includes(query))] as [string, Entry[]]).filter(([, entries]) => entries.length > 0);
+    const shown = LIBRARY.map(([group, entries]) => [group, entries.filter((entry) => canUseTool(entry[0], hasDocument) && `${group} ${entry[2]} ${entry[0]} ${translate(group, lang)} ${translate(entry[2], lang)}`.toLowerCase().includes(query))] as [string, Entry[]]).filter(([, entries]) => entries.length > 0);
     library.innerHTML = shown.length
-      ? shown.map(([group, entries]) => `<section><h3>${esc(group)}</h3>${entries.map((entry) => entryButton(entry, hasDocument)).join("")}</section>`).join("")
+      ? shown.map(([group, entries]) => `<section><h3>${esc(group)}</h3>${entries.map(entryButton).join("")}</section>`).join("")
       : "<p>Ничего не найдено. Попробуйте другое название.</p>";
   };
   filter.addEventListener("input", show);
@@ -131,7 +126,7 @@ function helpDialog(handle: DialogHandle): void {
   <h3>Что хранится в браузере</h3>
   <p>По умолчанию — только тема оформления. Недавние файлы и копии для восстановления сохраняются, только если вы это включите. Данные можно удалить в настройках.</p>
   <button type="button" class="entry" data-action="tool:settings">${icon("settings-2")}<span>Настройки</span></button>
-  <button type="button" class="entry" data-action="tool:all">${icon("layout-grid")}<span>Все инструменты</span></button>`;
+  ${currentDoc()?.status === "ready" ? `<button type="button" class="entry" data-action="tool:all">${icon("layout-grid")}<span>Все инструменты</span></button>` : ""}`;
 }
 
 export function mountCatalog(): void {

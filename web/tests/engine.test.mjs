@@ -139,3 +139,31 @@ test("the viewer copy follows structure commands and is rewritten after content 
   const after = JSON.parse(reopened.pageImages(1)).find((image) => image.occurrence === whole.occurrence);
   assert.notEqual(after.xobject, whole.xobject);
 });
+
+test("import Word, edit text, annotate, save and export text back to Word", () => {
+  const text = new TextEncoder().encode("# Пример\nИсходный текст");
+  const source = wasm.Engine.open(wasm.documentToPdf(text, "md"));
+  const doc = wasm.Engine.open(wasm.documentToPdf(source.toDocx("Example"), "docx"));
+  assert.match(JSON.parse(doc.text())[0], /Исходный текст/);
+  const region = { x: 45, y: 40, w: 490, h: 110 };
+  const replacement = { ...region, kind: "text", id: 0, text: "Исправлено", font: "manrope", size: 14 };
+  doc.apply(JSON.stringify({op:"replaceText",args:{pageId:1,edits:[{region,replacement,continuation:[]}]}}));
+  doc.apply(JSON.stringify({op:"addObjects",args:{pageId:1,objects:[
+    {kind:"note",id:0,text:"Проверить",x:20,y:60,w:20,h:20}
+  ]}}));
+  const copy = wasm.Engine.open(doc.export(JSON.stringify({entropy:Array.from(entropy())})));
+  assert.match(JSON.parse(copy.text())[0], /Исправлено/);
+  assert.doesNotMatch(JSON.parse(copy.text())[0], /Исходный/);
+  assert.ok(JSON.parse(copy.view()).view.objects[1].some(o=>o.kind==="note" && o.text==="Проверить"));
+  const word = wasm.Engine.open(wasm.documentToPdf(copy.toDocx("Edit"), "docx"));
+  assert.match(JSON.parse(word.text())[0], /Исправлено/);
+});
+
+test("plain text paginates and malformed input fails", () => {
+  const data = new TextEncoder().encode("Строка\r\n".repeat(90) + "Конец");
+  const pages = JSON.parse(wasm.Engine.open(wasm.documentToPdf(data, "txt")).text());
+  assert.ok(pages.length > 1);
+  assert.match(pages.at(-1), /Конец/);
+  assert.throws(() => wasm.documentToPdf(data, "docx"), /badDocument/);
+  assert.throws(() => wasm.documentToPdf(Uint8Array.of(255), "txt"), /encoding/);
+});

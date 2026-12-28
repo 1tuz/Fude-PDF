@@ -3,6 +3,7 @@
 // Layout and wording follow the approved mockup; state comes from the store.
 import { applyMany, applyOp, cancelOperation, closeDocument, currentDoc, goPage, markSaved, openDocument, openDialog, openWithPassword, redo, runtime, select, setMode, setTheme, setTool, setZoom, stepPage, store, toast, undo, updateDoc, updateSettings } from "../state/actions";
 import { type AppState, type DocState, type DialogState, activeDoc, formatBytes } from "../state/store";
+import { importDocument } from "../engine/client";
 import type { Overlay } from "../engine/types";
 import { byId, button, esc, filler, icon, isPdfFile, readFileBytes, separator } from "../ui/dom";
 import { currentDialog, isDialogOpen, openDialog as openDialogElement } from "../ui/dialog";
@@ -163,33 +164,41 @@ function render(state: AppState, previous: AppState): void {
   const before = previous.active === state.active ? activeDoc(previous) : null;
   document.body.classList.toggle("dark", state.theme === "dark");
   document.documentElement.style.colorScheme = state.theme;
-  const any = !!doc && doc.status !== "error";
-  document.querySelector<HTMLButtonElement>('[data-action="export"]')!.disabled = doc?.status !== "ready";
-  document.body.classList.toggle("noPages", !any || !doc!.showPages);
-  document.body.classList.toggle("noProps", !any || !doc!.showProps);
-  byId("view").hidden = !any;
-  if (!any) {
-    byId("welcome").hidden = false;
-    byId("toolbar").style.display = "none";
-    byId("zoom").style.display = "none";
-    byId("pages").style.visibility = "hidden";
-    byId("rail").innerHTML = rail(state, null);
-    byId("history").innerHTML = "";
-    byId("tabs").innerHTML = fileButton(null, state);
-    byId("inspector").innerHTML = "";
-    const welcomeKey = "welcome:" + state.settings.language;
+  const ready = doc?.status === "ready";
+  const opening = doc?.status === "opening" || doc?.status === "password";
+  const screen = ready ? "document" : opening ? "opening" : "start";
+  const previousScreen = document.body.dataset.screen;
+  if (previousScreen !== screen) {
+    document.body.dataset.screen = screen;
+    document.body.classList.remove("showPages", "showProps");
+  }
+  document.querySelector<HTMLButtonElement>('[data-action="export"]')!.disabled = !ready;
+  document.body.classList.toggle("noPages", !ready || !doc.showPages);
+  document.body.classList.toggle("noProps", !ready || !doc.showProps);
+  byId("view").hidden = !ready;
+  byId("welcome").hidden = ready || opening;
+  if (!ready) {
+    if (previousScreen === "document") {
+      for (const id of ["rail", "history", "tabs", "toolbar", "zoom", "inspector"]) byId(id).replaceChildren();
+    }
+    const welcomeKey = opening ? "opening" : JSON.stringify(["welcome", state.settings.language, state.theme, state.settings.recent, state.recent.map(item => item.openedAt)]);
     if (lastKey !== welcomeKey) {
       lastKey = welcomeKey;
-      renderWelcome(state);
+      if (!opening) {
+        const focus = document.activeElement?.getAttribute("data-action");
+        renderWelcome(state);
+        if (previousScreen !== "start") byId("dropZone").querySelector("button")?.focus({preventScroll:true});
+        else if (focus && !isDialogOpen()) byId("startActions").querySelector<HTMLElement>(`[data-action="${CSS.escape(focus)}"]`)?.focus({preventScroll:true});
+      }
     }
-    renderBusy(null);
-    renderOpenDialog(state, null);
+    renderBusy(opening ? doc : null);
+    renderOpenDialog(state, opening ? doc : null);
     return;
   }
-  byId("welcome").hidden = true;
-  byId("toolbar").style.display = "";
-  byId("zoom").style.display = "";
-  byId("pages").style.visibility = "";
+  if (previousScreen !== "document") {
+    byId("startActions").replaceChildren();
+    byId("welcome").replaceChildren();
+  }
   const current = doc!;
     const key = [
       current.id,
@@ -239,12 +248,9 @@ function render(state: AppState, previous: AppState): void {
   renderOpenDialog(state, current);
 }
 
-function fileButton(doc: DocState | null, state: AppState): string {
-  if (!doc) {
-    return `<button type="button" id="file" data-action="open" aria-label="Открыть PDF"><span id="fname">Открыть PDF</span><i>${icon("chevron-down", 16)}</i></button>`;
-  }
+function fileButton(doc: DocState, state: AppState): string {
   if (state.docs.length === 1) {
-    return `<button type="button" id="file" data-action="file" aria-label="Документ" aria-haspopup="dialog"><span id="fname">${esc(doc.name)}</span><i>${icon("chevron-down", 16)}</i></button>`;
+    return `<button type="button" id="file" data-action="file" aria-label="Документ" aria-haspopup="dialog"><span id="fname">${esc(doc.name)}</span><i>${icon("chevron-down", 16)}</i></button>` + button(`closeTab:${doc.id}`, "x", "Закрыть документ", "", "closeDoc");
   }
   const tabs = state.docs
     .map((item) => {
@@ -252,11 +258,13 @@ function fileButton(doc: DocState | null, state: AppState): string {
       return `<button type="button" role="tab" class="tab${item.id === state.active ? " active" : ""}${dirty ? " dirty" : ""}" data-action="tab:${item.id}" aria-selected="${item.id === state.active}" title="${esc(item.name)}${dirty ? " — есть изменения" : ""}"><span>${esc(item.name)}</span><i data-action="closeTab:${item.id}" role="button" aria-label="Закрыть ${esc(item.name)}" title="Закрыть">${icon("x", 15)}</i></button>`;
     })
     .join("");
-  return `${button("file", "chevron-down", "Документ")}${tabs}${button("open", "plus", "Открыть ещё один PDF", 'class="add"', "add")}`;
+  return `${button("file", "chevron-down", "Документ")}${tabs}${button("open", "plus", "Открыть ещё один файл", 'class="add"', "add")}`;
 }
 
 function history(doc: DocState): string {
-  return button("undo", "undo-2", "Отменить", doc.snapshot.view.canUndo ? "" : "disabled") + button("redo", "redo-2", "Повторить", doc.snapshot.view.canRedo ? "" : "disabled") + button("search", "search", "Найти и заменить");
+  return (doc.snapshot.view.canUndo ? button("undo", "undo-2", "Отменить") : "") +
+    (doc.snapshot.view.canRedo ? button("redo", "redo-2", "Повторить") : "") +
+    button("search", "search", "Найти и заменить");
 }
 
 function rail(state: AppState, doc: DocState | null): string {
@@ -340,40 +348,51 @@ function renderWelcome(state: AppState): void {
       <a href="./downloads/SHA256SUMS" download>SHA-256</a>
     </div>` : "";
   const recent = state.settings.recent ? state.recent.slice(0, 5) : [];
+  byId("startActions").innerHTML = `
+    ${button("theme", state.theme === "dark" ? "sun" : "moon", "Сменить тему")}
+    ${button("settings", "settings-2", "Настройки", "", "startSettings", "Настройки")}
+    ${button("help", "circle-help", "Справка")}`;
+  const tasks = [
+    ["merge", "layers", "Объединить PDF", "Собрать несколько файлов в один"],
+    ["imagesToPdf", "image", "Изображения в PDF", "Создать документ из фотографий"],
+    ["scan", "scan-line", "Сканировать", "Снять страницу и обрезать края"],
+    ["flows", "workflow", "Цепочки операций", "Обработать несколько PDF по шаблону"],
+  ];
   byId("welcome").innerHTML = `
-  <div class="languages" role="group" aria-label="Язык интерфейса">
-    ${([["ru","Русский"],["en","English"],["ja","日本語"]] as const).map(([code, label]) => `<button type="button" lang="${code}" data-action="language:${code}" aria-pressed="${state.settings.language===code}">${label}</button>`).join("")}
-  </div>
-  <h1>PDF, который остаётся у вас</h1>
-  <p>Fude PDF редактирует документы прямо в браузере: Rust и WebAssembly делают всю работу на этом устройстве, файлы не отправляются в сеть.</p>
-  <div class="drop" id="dropZone">
-    ${button("open", "file-plus-2", "Открыть PDF", "", "primary", "Открыть PDF")}
-    <span>или перетащите файл сюда</span>
-    ${button("sample", "book-open", "Открыть образец", "", "", "Открыть образец «Путеводитель по Японии»")}
-  </div>
-  <div class="facts">
-    <span>${icon("shield-check", 18)}Без учётной записи</span>
-    <span>${icon("cloud-off", 18)}Работает без сети</span>
-    <span>${icon("workflow", 18)}Без водяных знаков</span>
-  </div>
-  <div class="privacy" aria-label="Что запоминать в этом браузере">
-    <label class="check small"><input type="checkbox" data-action="privacy:recent" ${state.settings.recent ? "checked" : ""}>Запоминать недавние файлы</label>
-    <label class="check small"><input type="checkbox" data-action="privacy:recovery" ${state.settings.recovery ? "checked" : ""}>Хранить копии для восстановления</label>
-  </div>
-  ${downloads}
-  ${recent.length ? `<div class="recent"><h3>Недавние файлы</h3>${recent.map((item, index) => `<button type="button" data-action="recent:${index}" title="Открыть ${esc(item.name)}">${icon("file-text")}<span class="grow">${esc(item.name)}</span><small>${formatBytes(item.size)}</small></button>`).join("")}</div>` : ""}`;
-  const zone = byId("dropZone");
-  zone.addEventListener("dragover", (event) => {
-    event.preventDefault();
-    zone.classList.add("over");
-  });
-  zone.addEventListener("dragleave", () => zone.classList.remove("over"));
-  zone.addEventListener("drop", (event) => {
-    event.preventDefault();
-    zone.classList.remove("over");
-    const file = event.dataTransfer?.files?.[0];
-    if (file) void openFile(file);
-  });
+  <div class="startContent">
+    <div class="startPair">
+      <div class="drop" id="dropZone">
+        <svg class="folderArt" viewBox="0 0 152 108" aria-hidden="true">
+          <g transform="rotate(-7 71 57)">
+            <path fill="#7752d6" d="M17 25q0-9 10-9h29l12 10h56q9 0 9 9v54H17z"/>
+            <rect x="30" y="12" width="91" height="76" rx="6" fill="#d2c4ff"/>
+            <g transform="rotate(13 71 50)"><rect x="40" y="6" width="79" height="86" rx="5" fill="#fffdfd"/>
+            <path d="M52 20h30m-30 9h52m-52 8h42" stroke="#b1a3e6" stroke-width="4" stroke-linecap="round"/></g>
+            <path fill="#a28af4" d="M16 43q-6 0-5 7l7 42q1 7 9 7h99q8 0 9-7l6-42q1-7-6-7z"/>
+            <path d="M18 45h115" stroke="#cfc1ff" stroke-width="2" stroke-linecap="round"/>
+            <path d="M76 58v24m-12-12h24" stroke="white" stroke-width="4" stroke-linecap="round"/>
+          </g>
+        </svg>
+        ${button("open", "folder-open", "Открыть файл", "", "primary", "Открыть файл")}
+        <span>PDF · DOCX · ODT · TXT · MD</span>
+        <span>или перетащите файл сюда</span>
+      </div>
+      <button type="button" class="guide" data-action="sample">
+        <span class="guideKicker">Путеводитель</span>
+        <span class="guideTitle">Япония</span>
+        <span class="guideLink">${icon("book-open",18)}<span>Открыть образец</span></span>
+      </button>
+    </div>
+    <h1>Быстрые действия</h1>
+    <div class="tasks">${tasks.map(([action, symbol, title, detail]) => `
+      <button type="button" data-action="${action}">
+        <i>${icon(symbol,23)}</i>
+        <span><strong>${title}</strong><small>${detail}</small></span>
+        ${icon("chevron-right",17)}
+      </button>`).join("")}</div>
+  ${recent.length ? `<div class="recent"><h3>Недавние файлы</h3>${recent.map((item, index) => `<button type="button" data-action="recent:${index}" title="Открыть ${esc(item.name)}">${icon("file-text")}<span class="grow">${esc(item.name)}</span><small>${formatBytes(item.size)}</small></button>`).join("")}</div>` : ""}
+    ${downloads}
+  </div>`;
 }
 
 function renderBusy(doc: DocState | null): void {
@@ -447,13 +466,14 @@ function dialogKey(dialog: DialogState): string {
 // ----- files ----------------------------------------------------------------------------
 
 export async function openFile(file: File, options: { activate?: boolean } = {}): Promise<void> {
-  if (!isPdfFile(file)) {
+  const format = /[.](docx|odt|txt|md)$/i.exec(file.name)?.[1].toLowerCase();
+  if (!format && !isPdfFile(file)) {
     if (/^image\//.test(file.type)) {
       if (shellHooks.imageDropped) shellHooks.imageDropped(file);
       else openDialog({ name: "imagesToPdf", files: [{ name: file.name, size: file.size, handle: null, file }] });
       return;
     }
-    toast("Fude PDF открывает файлы PDF, а также PNG, JPEG и WebP для вставки");
+    toast("Поддерживаются PDF, DOCX, ODT, TXT, MD и изображения PNG, JPEG, WebP");
     return;
   }
   if (file.size > 300 * 1024 * 1024) {
@@ -462,6 +482,12 @@ export async function openFile(file: File, options: { activate?: boolean } = {})
   }
   try {
     const bytes = await readFileBytes(file);
+    if (format) {
+      const pdf = await importDocument(bytes, format);
+      await openDocument({ bytes: pdf, name: file.name.slice(0, -format.length) + "pdf" }, { activate: options.activate, remember: false });
+      toast("Открыта PDF-копия. Проверьте вёрстку и изображения перед сохранением", 7000);
+      return;
+    }
     const opened = await openDocument({ bytes, name: file.name, handle: "handle" in file && file.handle instanceof FileSystemFileHandle ? file.handle : null }, { activate: options.activate });
     const doc = store.get().docs.find((item) => item.id === opened);
     if (doc?.status === "password") openDialog({ name: "password", docId: doc.id });
@@ -562,7 +588,7 @@ function bindDragAndDrop(): void {
     document.body.classList.remove("dragging");
     const files = Array.from(event.dataTransfer.files);
     const pdfs = files.filter(isPdfFile);
-    if (pdfs.length > 1) {
+    if (pdfs.length > 1 && pdfs.length === files.length) {
       openDialog({ name: "merge", files: pdfs.map((file) => ({ name: file.name, size: file.size, handle: null, file })) });
       return;
     }
@@ -583,6 +609,7 @@ function bindExitWarning(): void {
 
 function run(action: string, event: Event, element: HTMLElement): boolean {
   const name = action.split(":")[0];
+  if (name === "all" && currentDoc()?.status !== "ready") return false;
   if (railItems.some(([key]) => key === name) && !canUseTool(name, currentDoc()?.status === "ready")) return false;
   const handler = actions.get(name);
   if (handler) {
@@ -670,11 +697,6 @@ function baseActions(): void {
     updateDoc(doc.id, (item) => ({ ...item, fieldType: arg, tool: "shape" }));
   });
   on("theme", () => setTheme(store.get().theme === "dark" ? "light" : "dark"));
-  on("language", language => {
-    if (language !== "ru" && language !== "en" && language !== "ja") return;
-    if (!updateSettings({ language })) toast("Не удалось сохранить язык в браузере", 6000);
-    document.querySelectorAll(".languages button").forEach(button => button.setAttribute("aria-pressed", String(button.getAttribute("lang") === language)));
-  });
   on("privacy", (arg, _event, element) => {
     const key = arg === "recent" ? "recent" : "recovery";
     const value = (element as HTMLInputElement).checked;
@@ -714,7 +736,7 @@ async function openSample(): Promise<void> {
     const [response, spec] = await Promise.all([fetch(new URL("./sample/guide-japan.pdf", document.baseURI).href), fetch(new URL("./sample/guide-japan.json", document.baseURI).href).then((item) => item.json() as Promise<{ name: string; objects: Record<string, Overlay[]> }>)]);
     if (!response.ok) throw new Error("Образец недоступен");
     const bytes = new Uint8Array(await response.arrayBuffer());
-    const id = await openDocument({ bytes, name: spec.name });
+    const id = await openDocument({ bytes, name: spec.name }, { remember: false });
     const operations = Object.entries(spec.objects).map(([pageId, objects]) => ({ op: "addObjects" as const, args: { pageId: Number(pageId), objects } }));
     await applyMany(id, operations);
     markSaved(id);
@@ -747,5 +769,5 @@ export async function openRecent(index: number): Promise<void> {
       // the message below explains what to do
     }
   }
-  toast("Браузер не дал доступ к файлу. Откройте его заново кнопкой «Открыть PDF»", 6000);
+  toast("Браузер не дал доступ к файлу. Откройте его заново кнопкой «Открыть файл»", 6000);
 }

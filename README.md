@@ -4,7 +4,7 @@
 
 Fude PDF edits documents on your device. Open a file in your browser or try the included Japan travel guide. You can edit text, move pages, fill forms, annotate a document and save a separate PDF without creating an account.
 
-The interface is available in **English, Russian and Japanese**. Switch languages on the start screen or in Settings. OCR uses local Tesseract models for all three languages. The desktop apps bundle the editor and its language data.
+The interface is available in **English, Russian and Japanese**. Choose the interface language in Settings. OCR uses local Tesseract models for all three languages. The desktop apps bundle the editor and its language data.
 
 ## Downloads
 
@@ -17,6 +17,10 @@ The interface is available in **English, Russian and Japanese**. Switch language
 Verify files against [SHA-256 checksums](https://1tuz.github.io/Fude-PDF/downloads/SHA256SUMS). Desktop bundles are built with [Pake](https://github.com/tw93/Pake). The macOS app is ad hoc signed and has not been notarized by Apple. The Windows installer has no publisher certificate.
 
 ## Working with documents
+
+Use **Open file** or drop a DOCX, ODT, UTF-8 TXT or Markdown file into the editor. Fude creates an A4 PDF on your device. Edit its text and save the PDF to keep your notes and highlights. The source file stays unchanged. Export to Word creates a new DOCX from the PDF text and does not preserve annotations.
+
+Import reflows paragraphs, reads embedded PNG and JPEG images and recognizes Markdown headings. Check tables, fonts, page breaks and image placement before sharing. Other Markdown syntax stays visible. Headers, footers, Word comments and exact Office formatting are not imported.
 
 - Search text, change paragraphs, replace images and add links or bookmarks.
 - Reorder, rotate, split or merge pages. Apply page numbers and watermarks or run saved operations on a batch of files.
@@ -71,7 +75,7 @@ For browser checks on macOS, compile the WebKit harness in web with `swiftc scri
 Build web/dist, then zip its contents as FudePDF-web.zip at the root of the archive. Attach the archive to a versioned GitHub release. The desktop workflow runs Pake on Windows and Linux. Select both platforms and enable the attach option to upload both installers to the release. For macOS, run the following command on Apple silicon from web and use the resulting disk image.
 
 ```sh
-npx --yes pake-cli@3.23.0 ./dist --name FudePDF --title "Fude PDF" --app-version 1.0.2 --identifier io.github.1tuz.fudepdf --width 1360 --height 900 --icon ./dist/fude.png --targets dmg --json
+npx --yes pake-cli@3.23.0 ./dist --name FudePDF --title "Fude PDF" --app-version 1.1.0 --identifier io.github.1tuz.fudepdf --width 1360 --height 900 --icon ./dist/fude.png --targets dmg --json
 ```
 
 Publish the packages using the names in the download table and attach SHA256SUMS. The Pages workflow verifies the checksums and deploys the editor and installers together.

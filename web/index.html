@@ -10,13 +10,14 @@
 <link rel="apple-touch-icon" href="/fude.png">
 <link rel="manifest" href="./manifest.webmanifest">
 </head>
-<body inert class="noPages noProps">
+<body data-screen="start" inert class="noPages noProps">
 <header>
 <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="38" height="38" aria-hidden="true"><rect fill="#152F49" x="3" y="3" width="58" height="58" rx="14"/><path fill="#fff" d="M28 28 44 12a5.66 5.66 0 0 1 8 8L36 36Zm-3 3 8 8c-3 10-13 13-24 10 6-3 5-15 16-18Z"/><circle fill="#FB7555" cx="46" cy="46" r="6"/></svg><span>Fude PDF</span></div>
 <span class="line wide"></span>
-<div id="tabs" role="tablist" aria-label="Открытые документы"><button type="button" id="file" data-action="file" aria-label="Документ"><span id="fname">Документ</span><i data-icon="chevron-down"></i></button></div>
+<div id="tabs" role="tablist" aria-label="Открытые документы"></div>
 <div class="fill"></div>
 <span class="local"><i data-icon="shield-check"></i>На устройстве</span><span class="line wide"></span>
+<div id="startActions"></div>
 <div id="history"></div><span class="line wide"></span>
 <button class="primary" disabled data-action="export" aria-label="Экспорт"><i data-icon="download"></i><span>Экспорт</span></button>
 </header>
@@ -39,7 +40,7 @@
 <div id="menu" hidden role="menu"></div>
 <div id="toast" role="status"></div>
 <div id="busy" hidden role="status" aria-live="polite"><div class="spin" aria-hidden="true"></div><span></span><button type="button" data-action="cancel">Отменить</button></div>
-<input type="file" hidden id="openFile" accept="application/pdf,.pdf">
+<input type="file" hidden id="openFile" accept="application/pdf,.pdf,.docx,.odt,.txt,.md">
 <input type="file" hidden id="openMany" accept="application/pdf,.pdf" multiple>
 <input type="file" hidden id="photo" accept="image/png,image/jpeg,image/webp">
 <script type="module" src="/src/main.ts"></script>

@@ -515,3 +515,8 @@ pub fn layout(style: &str, box_width: f32) -> std::result::Result<JsValue, JsVal
     })()
     .map_err(js_error)
 }
+
+#[wasm_bindgen(js_name = documentToPdf)]
+pub fn document_to_pdf(bytes: &[u8], format: &str) -> std::result::Result<Vec<u8>, JsValue> {
+    fude_pdf::import::document_to_pdf(bytes, format).map_err(|error| js_error(error.into()))
+}

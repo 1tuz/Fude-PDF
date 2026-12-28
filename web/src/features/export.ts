@@ -47,7 +47,7 @@ export function register(): void {
     if (currentDoc()?.status === "ready") openDialog({name});
   });
   registerDialog("file", (_dialog, handle, doc) => {
-    handle.setBody(entry("fileCommand:open","file-plus-2","Открыть PDF") +
+    handle.setBody(entry("fileCommand:open","file-plus-2","Открыть файл") +
       entry("fileCommand:merge","layers","Объединить PDF") +
       entry("fileCommand:metadata","settings-2","Свойства документа") +
       entry("fileCommand:export","download","Сохранить копию") +

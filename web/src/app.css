@@ -52,24 +52,11 @@
 .noteEditor .row{justify-content:flex-end}
 
 /* ----- welcome ----------------------------------------------------------------------- */
-#welcome{flex:1;min-height:0;width:100%;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:28px 18px;gap:14px;text-align:center}
-#welcome h1{font-size:clamp(24px,3.4vw,38px);letter-spacing:-1px;line-height:1.1;margin:0;font-weight:800}
-#welcome p{max-width:520px}
-#welcome .row{justify-content:center;flex-wrap:wrap}
-#welcome .drop{border:1.5px dashed var(--edge);border-radius:22px;padding:30px clamp(18px,6vw,60px);display:grid;gap:14px;justify-items:center;max-width:640px;transition:border-color .15s,background .15s}
-#welcome .drop.over{border-color:var(--accent);background:var(--tint)}
-#welcome .primary{min-height:46px;padding:0 26px;font-size:15px}
-#welcome .facts{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;color:var(--muted);font-size:13px}
-#welcome .facts span{display:flex;align-items:center;gap:6px}
-#welcome .facts svg{color:#259276}
 #welcome .downloads{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 16px;font-size:13px;margin-top:8px}
 #welcome .downloads a{color:var(--accent);text-underline-offset:3px;padding:7px 0}
 #welcome .recent{text-align:left;width:min(640px,100%);display:grid;gap:6px}
 #welcome .recent button{justify-content:flex-start;width:100%;padding:8px 10px}
 #welcome .recent small{color:var(--muted);font-weight:500}
-#welcome .privacy{display:flex;gap:8px 22px;flex-wrap:wrap;justify-content:center;max-width:640px}
-#welcome .privacy .check{display:inline-flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);cursor:pointer}
-#welcome .privacy input[type=checkbox]{appearance:auto;width:18px;height:18px;min-width:18px;margin:0;padding:0;flex:none;accent-color:var(--primary);box-shadow:none}
 body.dragging #welcome .drop,body.dragging #view{outline:3px dashed var(--accent);outline-offset:-8px}
 .passwordCard{width:min(420px,94vw);display:grid;gap:12px;text-align:left}
 .passwordCard input{width:100%}
@@ -285,11 +272,93 @@ dialog .stack #signModes button{white-space:normal}
 nav .secondary{font-size:0;gap:0}
 @media(max-width:600px){header button.primary,header button.primary:hover:not(:disabled){padding:0;min-width:40px;min-height:40px}}
 
-#welcome .drop{width:min(100%,640px);min-width:0}
-#welcome .drop button{white-space:normal;height:auto;padding-block:6px}
 #tabs{overflow-x:auto;scrollbar-width:none}
-@media(max-width:600px){#welcome .drop{padding:18px 10px}#welcome .facts{gap:7px;justify-content:center}#welcome h1{font-size:23px}}
 
-.languages{display:flex;align-items:center;gap:3px;background:var(--tint);padding:3px;border-radius:22px}
-.languages button{color:inherit;min-height:34px;padding:0 12px;border-radius:20px;font-size:13px;font-weight:600}
-.languages button[aria-pressed=true]{background:var(--primary);color:white}
+/* One entry surface. Document controls appear together when the PDF is ready. */
+body:not([data-screen=document]) :is(#rail,#pages,#toolbar,#zoom,#inspector,#history,#tabs,header .line,header [data-action=export]),
+body:not([data-screen=start]) #startActions{display:none}
+body[data-screen=start] header{gap:14px}
+body[data-screen=start] .local{font-size:13px;gap:6px}
+.penTools:has(#undoInk:disabled) :is(.line,#undoInk,#clearInk){visibility:hidden}
+:lang(ja) .tasks strong,:lang(ja) #welcome h1{font-weight:600}
+#startActions{display:flex;align-items:center;gap:3px}
+#startActions button{min-width:42px;min-height:44px}
+#tabs .closeDoc{min-width:30px;color:var(--muted);padding:0 4px}
+#tabs .closeDoc svg{width:16px}
+#zoom button:disabled{visibility:hidden}
+#welcome{width:100%;flex:1;overflow:auto;display:flex;flex-direction:column;background:var(--sub);padding:clamp(22px,6vh,68px) 28px}
+.dark #welcome{background:var(--canvas)}
+.startContent{width:min(100%,900px);margin:auto;flex:none}
+.startPair{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;min-height:clamp(240px,34vh,324px)}
+.drop,.guide{display:flex;align-items:center;flex-direction:column;border-radius:22px;padding:24px;min-width:0}
+.drop{justify-content:center;gap:12px;background:color-mix(in srgb,var(--tint) 48%,var(--surface));border:1.6px dashed color-mix(in srgb,var(--primary) 55%,var(--edge))}
+.dark .drop{background:#242135;border-color:#8572c1}
+.folderArt{width:134px;filter:drop-shadow(0 6px 6px #39228318);margin-bottom:5px}
+#welcome .drop .primary{font-size:16px;min-height:49px;gap:10px;padding:0 26px;border-radius:28px}
+.drop span{font-size:14px;color:var(--muted)}
+.guide,.guide:hover:not(:disabled){background:#ffefd4 url(/sample/japan.jpg) center 51%/cover;color:#142947;justify-content:flex-start;gap:0;box-shadow:inset 0 0 0 1px #44230014;overflow:hidden}
+
+.guideKicker{font-size:11px;text-transform:uppercase;letter-spacing:2px;font-weight:800}
+.guideTitle{font:400 clamp(32px,3.8vw,48px)/1.2 Prata,serif;margin-top:3px}
+.guideLink{display:flex;align-items:center;gap:8px;margin-top:auto;border-radius:26px;padding:11px 20px;min-height:44px;color:#192231;background:#fffaf0;font-weight:750;box-shadow:0 3px 14px #23133236}
+.guide:hover .guideLink{background:white}
+#welcome h1,#welcome h3{margin:32px 0 15px;font-size:20px;letter-spacing:-.4px;font-weight:800}
+.tasks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tasks button{border:1px solid var(--line);border-radius:16px;min-height:90px;padding:16px 19px;justify-content:flex-start;gap:15px;text-align:left;background:var(--surface);white-space:normal}
+.tasks button:hover:not(:disabled){background:color-mix(in srgb,var(--surface) 72%,var(--tint));border-color:var(--accent)}
+.tasks i{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;color:#6540d3;background:#eee8ff}
+.tasks [data-action=imagesToPdf] i{color:#ae4326;background:#ffebe3}
+.tasks [data-action=scan] i{color:#09715f;background:#d9f6ec}
+.tasks [data-action=flows] i{color:#245fa1;background:#e1efff}
+.dark .tasks i{filter:brightness(.91)}
+.tasks strong{display:block;font-size:16px;line-height:1.35;letter-spacing:-.25px}
+.tasks small{display:block;font-weight:500;line-height:1.45;font-size:13px;color:var(--muted);margin-top:3px}
+.tasks button>svg{margin-left:auto;color:var(--muted)}
+#welcome .recent{width:100%}
+#welcome .recent .grow{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+#welcome .downloads{margin-top:24px;color:var(--muted)}
+#welcome .downloads a{padding:10px 0}
+#startActions button:active,.tasks button:active,.guide:active .guideLink{opacity:.76}
+@media(min-width:761px) and (prefers-reduced-motion:no-preference){
+ .tasks button,.guideLink,.folderArt{transition:background .16s,transform .16s,border-color .16s}
+ .guide:hover .guideLink,.drop:focus-within .folderArt,body.dragging .folderArt{transform:translateY(-3px)}
+ body[data-screen=document] #rail, .startContent{animation:appear .18s ease-out}
+ @keyframes appear{from{opacity:.3;transform:translateY(4px)}}
+}
+@media(max-width:810px){
+ #welcome{padding:24px 18px}
+ .startPair{gap:14px;min-height:236px;grid-template-columns:1.25fr 1fr}
+ .tasks button{padding:14px;gap:11px}
+ .guide{padding:16px}
+ .guideTitle{font-size:34px}
+ .guideLink{padding:10px 16px}
+ body[data-screen=start] .brand span{display:inline}
+}
+@media(max-width:670px){
+ body[data-screen=start] header{gap:4px;padding:0 10px}
+ #startActions{gap:0}
+ #startActions button{min-width:40px}
+ #welcome{padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+ .startContent{max-width:490px}
+ .startPair,.tasks{grid-template-columns:1fr;gap:10px}
+ .drop{padding:16px;gap:8px}
+ .folderArt{width:90px;margin:0}
+ .guide,.guide:hover:not(:disabled){min-height:110px;align-items:flex-start;justify-content:center;padding:15px 20px;background-size:63% auto;background-position:right 55%;background-repeat:no-repeat;isolation:isolate}
+ .guide:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,#ffecd0 40%,#ffecd0df 49%,transparent 65%)}
+ .guideTitle{font-size:27px}
+ .guideKicker{font-size:9px}
+ .guideLink{min-height:0;font-size:13px;background:transparent;box-shadow:none;padding:0;gap:6px;margin:7px 0 0}
+ .guide:hover .guideLink{background:transparent}
+ #welcome h1,#welcome h3{font-size:18px;margin:21px 0 12px}
+ .tasks button{min-height:74px;padding:12px;gap:12px}
+ .tasks i{width:40px;height:40px;border-radius:12px}
+ .tasks strong{font-size:15px}
+ .tasks small{font-size:12px}
+ .tasks button>svg{width:15px}
+ #history:empty{display:none}
+}
+#startActions .startSettings{padding:0 12px}
+@media(max-width:510px){
+ #startActions .startSettings{font-size:0;gap:0}
+ #startActions button{min-width:44px}
+}

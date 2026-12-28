@@ -2,7 +2,7 @@
 export type Language = "ru" | "en" | "ja";
 const en: Record<string, string> = {
   "На устройстве": "On device", "Открытые документы": "Open documents", "Инструменты": "Tools", "Страницы документа": "Document pages", "Скрыть страницы": "Hide pages", "Редактор": "Editor", "Объекты": "Objects", "Свойства объекта": "Object properties", "Закрыть свойства": "Close properties", "Размер": "Size", "Поворот": "Rotation", "Защита": "Protection", "На экране": "On screen", "Шрифт": "Font", "Начертание": "Style", "Размер шрифта": "Font size", "Непрозрачность": "Opacity", "Дублировать": "Duplicate", "Удалить со страницы": "Remove from page", "Повернуть страницу": "Rotate page", "Снять выбор": "Clear selection", "Выравнивание": "Alignment", "Цвет": "Color", "Жирный": "Bold", "Курсив": "Italic", "Подчёркнутый": "Underlined", "Зачёркнутый": "Struck through", "Правка": "Edit", "Пометки": "Markup", "Подпись": "Signature", "Формы": "Forms", "Все инструменты": "All tools", "Все": "All", "инструменты": "tools", "Ещё": "More", "Сменить тему": "Change theme", "Справка": "Help",
-  "Открыть PDF": "Open PDF", "Открыть ещё один PDF": "Open another PDF", "Документ": "Document", "Экспорт": "Export", "Печать": "Print", "Настройки": "Settings", "Недавние файлы": "Recent files",
+  "Открыть PDF": "Open PDF", "Открыть ещё один файл": "Open another file", "Документ": "Document", "Экспорт": "Export", "Печать": "Print", "Настройки": "Settings", "Недавние файлы": "Recent files",
   "PDF, который остаётся у вас": "PDFs that stay with you", "Fude PDF редактирует документы прямо в браузере: Rust и WebAssembly делают всю работу на этом устройстве, файлы не отправляются в сеть.": "Fude PDF edits documents in your browser. Rust and WebAssembly do the work on this device; files are not sent over the network.", "или перетащите файл сюда": "or drop a file here", "Открыть образец": "Open sample", "Открыть образец «Путеводитель по Японии»": "Open sample: Japan travel guide", "Без учётной записи": "No account", "Работает без сети": "Works offline", "Без водяных знаков": "No watermarks", "Что запоминать в этом браузере": "What to remember in this browser", "Запоминать недавние файлы": "Remember recent files", "Хранить копии для восстановления": "Keep recovery copies",
   "Отменить": "Undo", "Повторить": "Redo", "Найти и заменить": "Find and replace", "Выбор": "Select", "Перемещение": "Pan", "Страницы": "Pages", "Текст": "Text", "Изображение": "Image", "Фигура": "Shape", "Ссылка": "Link", "Свойства": "Properties", "Маркер": "Highlight", "Подчёркивание": "Underline", "Зачёркивание": "Strike through", "Заметка": "Note", "Рисунок от руки": "Freehand drawing", "Рисунок": "Draw", "Вставить подпись": "Insert signature", "Заполнить поля": "Fill fields", "Флажок": "Checkbox", "Переключатель": "Radio button", "Список": "List", "Найти поля автоматически": "Find fields automatically", "Распознать текст": "Recognize text", "Распознать": "Recognize", "Показать распознанный текст": "Show recognized text", "Предыдущая страница": "Previous page", "Следующая страница": "Next page", "Номер страницы": "Page number", "Уменьшить": "Zoom out", "Увеличить": "Zoom in", "По размеру окна": "Fit to window", "Закрыть": "Close", "Отмена": "Cancel", "Открыть": "Open", "Сохранить": "Save", "Сохранить как": "Save as", "Применить": "Apply", "Добавить": "Add", "Удалить": "Delete", "Изменить": "Edit", "Вставить": "Insert", "Готово": "Done", "Назад": "Back", "Далее": "Next",
   "Способ добавления": "Signature method", "Нарисовать": "Draw", "Ввести": "Type", "Файл": "File", "Сохранённые": "Saved", "Имя для подписи": "Name for signature", "Введите имя": "Enter your name", "Изображение подписи": "Signature image", "Поле подписи": "Signature pad", "Распишитесь здесь": "Sign here", "Предпросмотр": "Preview", "Отменить штрих": "Undo stroke", "Очистить": "Clear", "Сохранить в этом браузере": "Save in this browser", "Тёмно-синий": "Dark blue", "Синий": "Blue", "Чёрный": "Black", "Тонкое перо": "Thin pen", "Среднее перо": "Medium pen", "Толстое перо": "Thick pen", "Выберите подпись для вставки на текущую страницу.": "Choose a signature to insert on this page.", "Здесь появятся подписи, которые вы сохраните в этом браузере.": "Signatures saved in this browser will appear here.", "Удалить из сохранённых? На страницах подпись останется.": "Delete this saved signature? Signatures already placed on pages will remain.",
@@ -108,6 +108,12 @@ Object.assign(en, {
 });
 
 const jaByEnglish: Record<string, string> = {
+  "Opened a PDF copy. Check layout and images before saving": "PDFのコピーを開きました。保存前にレイアウトと画像を確認してください",
+  "Cannot read this document. Check its format and password protection": "文書を読み取れません。形式とパスワード保護を確認してください",
+  "Document too large to import": "文書が大きすぎて取り込めません",
+  "No text or supported images in this document": "テキストまたは対応する画像がありません",
+  "Save the text as UTF-8": "テキストをUTF-8で保存してください",
+  "Supported files include PDF, DOCX, ODT, TXT, MD, PNG, JPEG and WebP": "対応形式はPDF、DOCX、ODT、TXT、MD、PNG、JPEG、WebPです",
   "On device": "このデバイス上",
   "Open documents": "開いている文書",
   "Tools": "ツール",
@@ -146,7 +152,7 @@ const jaByEnglish: Record<string, string> = {
   "Change theme": "テーマを変更",
   "Help": "ヘルプ",
   "Open PDF": "PDFを開く",
-  "Open another PDF": "別のPDFを開く",
+  "Open another file": "別のファイルを開く",
   "Document": "文書",
   "Export": "書き出し",
   "Print": "印刷",
@@ -504,7 +510,7 @@ Object.assign(jaByEnglish, {
   "The file is larger than 300 MB": "ファイルが300 MBを超えています",
   "Choose a PNG, JPEG or WebP up to 25 MB": "25 MB以下のPNG、JPEG、WebPを選択してください",
   "The browser denied storage; this choice lasts until the tab closes": "ブラウザーが保存を許可しませんでした。この設定はタブを閉じるまで有効です",
-  "The browser did not grant access to the file. Open it again with Open PDF.": "ブラウザーがファイルへのアクセスを許可しませんでした。「PDFを開く」から再度開いてください。",
+  "The browser did not grant access to the file. Open it again with Open file.": "ブラウザーがファイルへのアクセスを許可しませんでした。「ファイルを開く」から再度開いてください。",
   "The tool is unavailable": "このツールは利用できません",
   "Could not save the library. Check browser access and available storage.": "ライブラリを保存できませんでした。ブラウザーの権限と空き容量を確認してください。",
   "Could not add the signature to the page.": "ページに署名を追加できませんでした。",
@@ -596,6 +602,34 @@ Object.assign(jaByEnglish, {
   "Japanese": "日本語",
 });
 
+Object.assign(en, {
+  "Быстрые действия": "Quick actions",
+  "Путеводитель": "Travel guide",
+  "Япония": "Japan",
+  "Собрать несколько файлов в один": "Combine several files into one",
+  "Создать документ из фотографий": "Create a document from photos",
+  "Сканировать": "Scan",
+  "Снять страницу и обрезать края": "Capture a page and trim its edges",
+  "Обработать несколько PDF по шаблону": "Repeat the same steps on multiple PDFs",
+  "Страницы добавятся в конец открытого документа.": "Pages will be appended to the open document.",
+  "Выберите два PDF или больше.": "Select two or more PDFs.",
+  "Добавьте ещё один PDF.": "Add another PDF.",
+  "Объедините файлы в указанном порядке.": "Merge the files in the order shown."
+});
+Object.assign(jaByEnglish, {
+  "Quick actions": "クイック操作",
+  "Travel guide": "旅行ガイド",
+  "Japan": "日本",
+  "Combine several files into one": "複数のファイルをひとつにまとめる",
+  "Create a document from photos": "写真から文書を作成",
+  "Scan": "スキャン",
+  "Capture a page and trim its edges": "ページを撮影して余白を切り取る",
+  "Repeat the same steps on multiple PDFs": "複数のPDFに同じ操作を適用",
+  "Pages will be appended to the open document.": "開いている文書の末尾にページを追加します。",
+  "Select two or more PDFs.": "PDFを2つ以上選択してください。",
+  "Add another PDF.": "PDFをもう1つ追加してください。",
+  "Merge the files in the order shown.": "表示順にファイルを結合します。"
+});
 export function translate(text: string, language: Language): string {
   if (language === "ru") return text;
   const match = /^(\s*)(.*?)(\s*)$/s.exec(text);
@@ -679,6 +713,12 @@ Object.assign(en, {
 
 // Only fixed status messages are translated: errors and filenames can contain user data.
 const statusMessages: Record<string, string> = {
+  "Открыта PDF-копия. Проверьте вёрстку и изображения перед сохранением": "Opened a PDF copy. Check layout and images before saving",
+  "Не удалось прочитать документ. Проверьте формат и защиту паролем": "Cannot read this document. Check its format and password protection",
+  "Документ слишком большой для импорта": "Document too large to import",
+  "В документе нет текста или поддерживаемых изображений": "No text or supported images in this document",
+  "Сохраните текст в кодировке UTF-8": "Save the text as UTF-8",
+  "Поддерживаются PDF, DOCX, ODT, TXT, MD и изображения PNG, JPEG, WebP": "Supported files include PDF, DOCX, ODT, TXT, MD, PNG, JPEG and WebP",
   "Документ не открыт": "No document is open",
   "Образец недоступен": "The sample is unavailable",
   "Не удалось вставить изображение": "Could not insert the image",
@@ -713,7 +753,7 @@ const statusMessages: Record<string, string> = {
   "Файл больше 300 МБ": "The file is larger than 300 MB",
   "Выберите PNG, JPEG или WebP до 25 МБ": "Choose a PNG, JPEG or WebP up to 25 MB",
   "Браузер не разрешил хранилище: выбор действует до закрытия вкладки": "The browser denied storage; this choice lasts until the tab closes",
-  "Браузер не дал доступ к файлу. Откройте его заново кнопкой «Открыть PDF»": "The browser did not grant access to the file. Open it again with Open PDF.",
+  "Браузер не дал доступ к файлу. Откройте его заново кнопкой «Открыть файл»": "The browser did not grant access to the file. Open it again with Open file.",
   "Инструмент недоступен": "The tool is unavailable",
   "Не удалось записать библиотеку. Проверьте доступ и свободное место в браузере.": "Could not save the library. Check browser access and available storage.",
   "Не удалось добавить подпись на страницу.": "Could not add the signature to the page.",
@@ -913,7 +953,7 @@ export function translatePrompt(message: string, language: Language): string {
 // Only fixed interface regions and known dialogs are translated. Values and document
 // data are deliberately excluded, including names shown in recent/field lists.
 const dialogs = new Set(["signature", "settings", "recent", "help", "search", "text", "note", "editLine", "link", "fields", "fieldList", "redact", "password", "export", "file", "catalog", "organize", "rotate", "split", "merge", "metadata", "security", "flatten", "compress", "ocr", "shape", "bookmarks", "pageNumbers", "watermark", "imagesToPdf", "extractImages", "compare", "flows", "scan", "convert", "replaceImage", "print", "pageInfo"]);
-const userContent = "input, textarea, select, option, canvas, svg, #fname, #mergeList, #flowResults, .compare .pane, .recent, .tab, .languages button, [data-action^='bookmarkGo:'], [data-action^='recent:'], [data-action^='fieldGo:'], [data-action^='restoreCopy:'], [data-action^='deleteCopy:'], [data-i18n-user]";
+const userContent = "input, textarea, select, option, canvas, svg, #fname, #mergeList, #flowResults, .compare .pane, .recent, .tab, [data-action^='bookmarkGo:'], [data-action^='recent:'], [data-action^='fieldGo:'], [data-action^='restoreCopy:'], [data-action^='deleteCopy:'], [data-i18n-user]";
 export function isUserContent(element: Element): boolean { return !!element.closest(userContent); }
 
 export function mountTranslations(getLanguage: () => Language, getDialog: () => string | null): () => void {

@@ -9,13 +9,23 @@ export function register(): void {
   registerAction("recentFiles", () => { currentDialog()?.close(); openDialog({ name: "recent" }); });
   registerDialog("settings", (_dialog, handle) => {
     const settings = store.get().settings;
-    handle.root.innerHTML = `<label>Язык интерфейса<select id="interfaceLanguage"><option value="ru" ${settings.language === "ru" ? "selected" : ""}>Русский</option><option value="en" ${settings.language === "en" ? "selected" : ""}>English</option><option value="ja" ${settings.language === "ja" ? "selected" : ""}>日本語</option></select></label><label class="check"><input type="checkbox" data-action="privacy:recent" ${settings.recent ? "checked" : ""}>Запоминать недавние файлы</label><label class="check"><input type="checkbox" data-action="privacy:recovery" ${settings.recovery ? "checked" : ""}>Хранить копии для восстановления</label><p>Копии и список файлов хранятся в этом браузере.</p><button type="button" data-action="recentFiles">Недавние файлы</button><button type="button" data-action="showRecovery">Копии для восстановления</button><button type="button" data-action="clearRecovery">Удалить копии восстановления</button><div id="recoveryList"></div>`;
+    handle.root.innerHTML = `<label>Язык интерфейса<select id="interfaceLanguage"><option value="ru" ${settings.language === "ru" ? "selected" : ""}>Русский</option><option value="en" ${settings.language === "en" ? "selected" : ""}>English</option><option value="ja" ${settings.language === "ja" ? "selected" : ""}>日本語</option></select></label><label class="check"><input type="checkbox" data-action="privacy:recent" ${settings.recent ? "checked" : ""}>Запоминать недавние файлы</label><label class="check"><input type="checkbox" data-action="privacy:recovery" ${settings.recovery ? "checked" : ""}>Хранить копии для восстановления</label><p>Копии и список файлов хранятся в этом браузере.</p><button type="button" data-action="recentFiles" ${store.get().recent.length ? "" : "hidden"}>Недавние файлы</button><button type="button" data-action="showRecovery" ${settings.recovery ? "" : "hidden"}>Копии для восстановления</button><button type="button" data-action="clearRecovery" hidden>Удалить копии восстановления</button><div id="recoveryList"></div>`;
     byId<HTMLSelectElement>("interfaceLanguage").addEventListener("change", (event) => {
       const language = (event.currentTarget as HTMLSelectElement).value;
       if (language !== "ru" && language !== "en" && language !== "ja") return;
       if (!updateSettings({ language })) toast("Не удалось сохранить язык в браузере", 6000);
     });
     const list = byId("recoveryList");
+    const showCopies = handle.root.querySelector<HTMLButtonElement>('[data-action="showRecovery"]')!;
+    const clearCopies = handle.root.querySelector<HTMLButtonElement>('[data-action="clearRecovery"]')!;
+    handle.root.querySelector<HTMLInputElement>('[data-action="privacy:recovery"]')!.onchange = event => {
+      showCopies.hidden = !(event.target as HTMLInputElement).checked;
+      clearCopies.hidden = true;
+      list.replaceChildren();
+    };
+    handle.root.querySelector<HTMLInputElement>('[data-action="privacy:recent"]')!.onchange = () => {
+      handle.root.querySelector<HTMLButtonElement>('[data-action="recentFiles"]')!.hidden = !store.get().recent.length;
+    };
     // A password is typed into the row of the copy; it goes to the engine and is not kept.
     const askSecret = (row: HTMLElement, label: string) => new Promise<string | null>((resolve) => {
       row.innerHTML = `<form class="secret"><label>${esc(label)}<input type="password" autocomplete="off" spellcheck="false"></label><div class="row end"><button type="button" class="back">Отмена</button><button type="submit" class="primary">Открыть</button></div></form>`;
@@ -27,7 +37,8 @@ export function register(): void {
     });
     const show = async () => {
       const entries = await listRecovery();
-      if (currentDialog() !== handle) return;
+      if (currentDialog() !== handle || !store.get().settings.recovery) return;
+      clearCopies.hidden = !entries.length;
       list.innerHTML = entries.length ? entries.map((entry, i) => `<div class="row"><span class="grow">${esc(entry.name)} · ${esc(new Date(entry.savedAt).toLocaleString())}</span><button type="button" data-action="restoreCopy:${i}">Восстановить</button><button type="button" data-action="deleteCopy:${i}">Удалить</button></div>`).join("") : "<p>Копий нет.</p>";
       registerAction("restoreCopy", (arg) => void (async () => {
         const entry = entries[Number(arg)]; if (!entry) return;

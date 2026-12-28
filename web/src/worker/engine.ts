@@ -1,7 +1,7 @@
 // The engine worker: one Rust `Engine` per worker, so one document per tab and a
 // terminated worker frees all its memory. Files, passwords and results stay between
 // this worker and the interface; nothing here touches the network or storage.
-import init, { Engine, ImagePdf, fontMetrics } from "../wasm/fude.js";
+import init, { Engine, ImagePdf, documentToPdf, fontMetrics } from "../wasm/fude.js";
 import type { Method, Request, Response } from "../engine/protocol";
 import { isEngineError, type EngineError, type Operation } from "../engine/types";
 
@@ -135,7 +135,10 @@ scope.onmessage = async (event: MessageEvent<Request>) => {
   try {
     await ensureReady();
     let outcome: Outcome;
-    if (request.method === "imagesToPdf") {
+    if (request.method === "documentToPdf") {
+      const payload = request.payload as { bytes: ArrayBuffer; format: string };
+      outcome = { value: null, bytes: copy(documentToPdf(bytesOf(payload.bytes), payload.format)) };
+    } else if (request.method === "imagesToPdf") {
       // No document is needed: the images become a new file in this worker.
       const payload = request.payload as { images: ArrayBuffer[]; size: string; margin: number };
       const book = new ImagePdf();

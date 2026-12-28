@@ -23,29 +23,52 @@ const snapshot = async name => {
 try {
   await until(()=>action("sample"),"welcome");
   assert(!document.body.hasAttribute("inert"),"tools registered at first paint");
-  click("all");click("tool:flows");
-  assert(action("flowRun")?.disabled,"workflow available on first interaction");click("close");
+  const visible = el => !!el?.getClientRects().length;
+  const needsPDF = ["edit","mark","sign","forms","ocr","export","all","undo","redo"];
+  const home = () => {
+    assert(!visible(q("#rail")) && !visible(q("#tabs")), "document chrome at home");
+    for (const id of needsPDF) assert(!visible(action(id)), "premature tool "+id);
+    for (const id of ["merge","imagesToPdf","flows","scan","settings","theme","sample","open"]) assert(visible(action(id)) && !action(id).disabled,"missing "+id);
+    assert(![...document.querySelectorAll("button:disabled")].some(visible), "disabled control at home");
+  };
+  home();
+  click("flows");
+  assert(!visible(action("flowRun")) && !visible(action("flowSave")),"empty flow");
+  click("flowAdd");assert(!visible(action("flowRun")) && visible(action("flowSave")),"batch requires files");click("close");
   assert(q("#welcome").scrollWidth <= q("#welcome").clientWidth + 2 && action("sample").getBoundingClientRect().top > 0, "welcome fit");
   if (document.body.classList.contains("dark")) click("theme");
-  for (const [lang, label] of [["ja","PDFを開く"], ["en","Open PDF"], ["ru","Открыть PDF"]]) {
-    click("language:"+lang); await wait(100);
-    assert(document.documentElement.lang === lang && q("#dropZone [data-action=open]").innerText.trim().includes(label),"welcome language "+lang+" "+q("#dropZone").innerText);
+  for (const [lang, label] of [["ja","ファイルを開く"], ["en","Open file"], ["ru","Открыть файл"]]) {
+    assert(!q("header [data-action^='language:']"),"language only in settings");
+    click("settings");
+    const picker = q("#interfaceLanguage");
+    picker.value = lang;
+    picker.dispatchEvent(new Event("change"));
+    click("close"); await wait(100);
+    assert(document.documentElement.lang === lang && action("open").innerText.trim().includes(label),"welcome language "+lang);
+    home();
   }
-  const needsPDF = ["edit","mark","sign","forms","ocr","export"];
-  for (const id of needsPDF) {
-    const button = action(id);
-    assert(button?.disabled && !button.classList.contains("active"),"start screen action "+id);
-    const previousMessage = q("#toast").textContent; button.click();
-    assert(!q("dialog").open && q("#toast").textContent === previousMessage,"disabled tool "+id);
+  click("merge");assert(!visible(action("doMerge")),"empty merge");click("close");
+  click("imagesToPdf");assert(!visible(q("dialog button.primary")),"empty images");click("close");
+  click("scan");assert(!visible(q("dialog button.primary")) && !visible(q("[data-capture]")),"empty scan");click("close");
+  if (!window.denied && !window.offlineTest && !sessionStorage.getItem("restarted")) {
+    const pdf = new File([await (await fetch("./sample/guide-japan.pdf")).arrayBuffer()],"drag.pdf",{type:"application/pdf"});
+    const drop = (...files) => {
+      const dt=new DataTransfer();
+      files.forEach(file=>dt.items.add(file));
+      q("#dropZone").dispatchEvent(new DragEvent("drop",{dataTransfer:dt,bubbles:true,cancelable:true}));
+    };
+    assert(q("#openFile").accept.includes(".docx"),"DOCX picker");
+    drop(new File(["# Заголовок\nТекст"], "notes.MD"));
+    await until(()=>visible(q(".closeDoc")) && visible(action("forms")) && q(".base")?.width>50,"document import");
+    q(".closeDoc").click();await until(()=>visible(q("#dropZone")),"close import");
+    drop(pdf,pdf);await until(()=>visible(action("doMerge")),"multiple PDFs open merge");
+    assert(q("#mergeList").querySelectorAll("[data-action^=mergeRemove]").length === 2,"two PDFs");
+    click("mergeRemove:0");assert(!visible(action("doMerge")),"one PDF left");
+    click("close");home();
+    drop(pdf);await until(()=>visible(q(".closeDoc")) && visible(action("forms")),"single PDF");
+    assert(!q(".tab"),"no duplicate document after drop");
+    q(".closeDoc").click();await until(()=>visible(action("open")),"back home");home();
   }
-  click("all");
-  assert(action("tool:forms").disabled && action("tool:archive").disabled,"disabled catalog tools");
-  for (const id of ["merge","imagesToPdf","flows","scan","help","theme"]) assert(!action("tool:"+id).disabled,"available "+id);
-  click("tool:flows");
-  assert(action("flowRun").disabled && action("flowSave").disabled,"empty flow");
-  click("flowAdd");assert(action("flowRun").disabled && !action("flowSave").disabled,"batch requires files");click("close");
-  click("all");click("tool:merge");assert(action("doMerge").disabled,"empty merge");click("close");
-  click("all");click("tool:imagesToPdf");assert(q("dialog button.primary").disabled,"empty images");click("close");
   log("start screen tools OK");
   click("sample");
   await until(()=>q(".base")?.width>50 && q(".base").width!==300 && q(".selFrame") && q("#count").textContent === "6","sample");
@@ -53,10 +76,10 @@ try {
   const rect=q(".base").getBoundingClientRect();
   assert(rect.y>0 && rect.bottom<innerHeight && rect.x>=0,"page fit");
   assert(q(".base").getContext("2d").getImageData(10,10,1,1).data[3]>0, "blank page");
-  for (const id of needsPDF) assert(!action(id).disabled,"ready action "+id);
+  for (const id of ["edit","mark","sign","forms","ocr","export","all"]) assert(visible(action(id)) && !action(id).disabled,"ready action "+id);
   log("sample "+innerWidth+" "+innerHeight+" "+q("#inspector").innerText.slice(0,55));
   if (window.denied) {
-    click("sign");assert(q("#keepSign").disabled,"disabled storage");click("close");
+    click("sign");assert(!visible(q("#keepSign")),"unavailable storage hidden");click("close");
     assert(!testErrors.length,testErrors.join(","));
     return "PASS storage denied";
   }
@@ -105,6 +128,7 @@ try {
   await snapshot("light");
   click("theme");await snapshot("dark");click("theme");
   click("sign");await until(()=>q("#signPad"),"signature");
+  assert(q("#signModes").children.length === 3 && !visible(q("#insertSign")), "new signature actions");
   await snapshot("sign");
   const mode=i=>q("#signModes").children[i].click();
   const pad=q("#signPad"),box=pad.getBoundingClientRect();
@@ -113,7 +137,7 @@ try {
       pad.dispatchEvent(new PointerEvent(event,{pointerType:type,pointerId:1,button:0,clientX:box.left+x*box.width,clientY:box.top+y*box.height}));
   };
   stroke("mouse");stroke("touch");q("#undoInk").click();assert(!q("#insertSign").disabled,"undo stroke");
-  q("#clearInk").click();assert(q("#insertSign").disabled,"clear");
+  q("#clearInk").click();assert(!visible(q("#insertSign")),"clear");
   stroke("pen");q("#insertSign").click();await until(()=>action("remember"),"ink");
   assert(!localStorage.getItem("fude-pdf.signatures.v1"),"implicit signature storage");
   const widthInput=q('[data-prop="w"]');widthInput.value="150";widthInput.dispatchEvent(new Event("change",{bubbles:true}));
@@ -129,13 +153,14 @@ try {
   click("redo");await wait(250);
   click("sign");mode(3);assert(q(".useSign"),"saved");click("close");
   click("file");click("fileCommand:settings");
+  assert(!visible(action("recentFiles")), "sample should not appear in recents");
   const language=q("#interfaceLanguage");
   for (const lang of ["en","ja","ru"]) {
     language.value=lang;language.dispatchEvent(new Event("change"));await wait(50);
     assert(document.documentElement.lang===lang && action("export").getAttribute("aria-label")===(lang==="en"?"Export":lang==="ja"?"書き出し":"Экспорт"),"language "+lang);
   }
   click("close");
-  click("all");assert(document.activeElement.id==="filter","catalog focus");click("tool:rotate");
+  click("all");assert(document.activeElement.id==="filter","catalog focus");assert(!action("tool:archive"),"unsupported archive");click("tool:rotate");
   assert(q("dialog").open,"rotate");click("close");
   click("export");assert(action("out:pdf"),"export");click("close");
   if (window.fude) {
